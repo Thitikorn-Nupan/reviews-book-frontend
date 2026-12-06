@@ -1,0 +1,72 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "resources": {
+        "files": [
+          "/favicon.ico",
+          "/index.html",
+          "/manifest.webmanifest",
+          "/*.css",
+          "/*.js"
+        ]
+      }
+    },
+    {
+      "name": "assets",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/assets/**",
+          "/media/*.(svg|cur|jpg|jpeg|png|apng|webp|avif|gif|otf|ttf|woff|woff2)"
+        ]
+      }
+    }
+  ],
+
+  "dataGroups": [{
+    "name": "api book types",
+    "urls": ["http://thitikorn-nupan.com:8087/api/book-types/reads"],
+    "cacheConfig": {
+      "strategy": "freshness",
+      "maxAge": "1h",
+      "maxSize": 20,
+      "timeout": "5s"
+    }
+  },
+    {
+      "name": "api books",
+      "urls": ["http://thitikorn-nupan.com:8087/api/books/reads"],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxAge": "1h",
+        "maxSize": 20,
+        "timeout": "5s"
+      }
+    } ,
+    {
+      "name": "api books uploaded",
+      "urls": ["http://thitikorn-nupan.com/assets/books/**"],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxAge": "1h",
+        "maxSize": 20,
+        "timeout": "5s"
+      }
+    },
+    {
+      "name": "api reviews",
+      "urls": ["http://thitikorn-nupan.com:8087/api/reviews/reads"],
+      "cacheConfig": {
+        "strategy": "freshness",
+        "maxAge": "1h",
+        "maxSize": 20,
+        "timeout": "5s"
+      }
+    }
+  ]
+}

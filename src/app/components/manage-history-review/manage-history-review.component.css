@@ -1,0 +1,8 @@
+button {
+  transition: .3s ;
+
+}
+button:hover{
+  transition:ease-in-out .1s;
+  font-size: 15px;
+}

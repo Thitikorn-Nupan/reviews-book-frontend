@@ -1,0 +1,8 @@
+li {
+  transition: .3s ;
+
+}
+li:hover{
+  transition:ease-in-out .1s;
+  font-size: 15px;
+}

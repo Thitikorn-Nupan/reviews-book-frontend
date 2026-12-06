@@ -1,0 +1,96 @@
+<ng-container *ngIf="formGroup">
+  <form
+    [formGroup]="formGroup"
+    (ngSubmit)="onSubmit()"
+    class="bg-gray-900 p-4 mt-3 rounded-2xl" style="width:500px;  margin: 150px auto 10px;">
+    <h1 style="font-size: 40px" class="font-extrabold leading-none tracking-tight text-white md:text-5xl lg:text-6xl dark:text-white text-center mt-2">New Book</h1>
+    <div class="mb-5">
+      <label for="title" class="block mb-2 text-sm font-medium dark:text-white text-white">Title
+        <label *ngIf="formGroup.get('title')?.hasError('required') && formGroup.get('title')?.touched" class="text-red-800">
+          *
+        </label>
+      </label>
+      <input
+        [formControlName]="'title'"
+        type="text"
+        id="title"
+        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        placeholder="title" required />
+    </div>
+    <div class="mb-5 rounded-t-lg  ">
+      <label for="title" class="block mb-2 text-sm font-medium text-white dark:text-white">Description
+        <label *ngIf="formGroup.get('description')?.hasError('required') && formGroup.get('description')?.touched" class="text-red-800">
+          *
+        </label>
+      </label>
+      <textarea
+        [formControlName]="'description'"
+        id="description"
+        rows="4"
+        class="w-full  pl-3 pt-3  rounded-xl px-0 text-sm text-gray-900 bg-white border-0 dark:bg-gray-700 focus:ring-0 dark:text-white dark:placeholder-gray-400"
+        placeholder="description" required></textarea>
+    </div>
+    <div class="mb-5">
+      <label for="price" class="block mb-2 text-sm font-medium text-white dark:text-white">Price
+        <label *ngIf="formGroup.get('price')?.hasError('required') && formGroup.get('price')?.touched" class="text-red-800">
+          *
+        </label>
+      </label>
+      <input
+        [formControlName]="'price'"
+        step="any"
+        type="number"
+        name="price"
+        id="price"
+        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
+        placeholder="0.0" required />
+    </div>
+    <div class="mb-5">
+      <label class="block mb-2 text-sm font-medium text-white dark:text-white" for="user_avatar">Upload book
+        <label *ngIf="formGroup.get('file')?.hasError('required') && formGroup.get('file')?.touched" class="text-red-800">
+          *
+        </label>
+      </label>
+      <input
+             [formControlName]="'file'"
+             class="block w-full text-xl text-gray-900 border border-gray-300 rounded-xl cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
+             aria-describedby="user_avatar_help"
+             (change)="uploadFileFromInputToAttribute($event)"
+             id="user_avatar"
+             name="image"
+             type="file"/>
+    </div>
+    <fieldset>
+      <label  class="block mb-2 text-sm font-medium text-white dark:text-white">Category</label>
+      <ng-container *ngFor="let bookType of bookTypes" >
+        <div class="flex items-center mb-4">
+          <input
+            [formControlName]="'type'"
+            [value]="bookType.btid"
+            style="cursor: pointer"
+            id="country-option-1"
+            type="radio"
+            class="w-4 h-4 border-gray-300 focus:ring-2 focus:ring-blue-300 dark:focus:ring-blue-600 dark:focus:bg-blue-600 dark:bg-gray-700 dark:border-gray-600" >
+          <label for="country-option-1" class="block ms-2  text-sm font-medium text-white dark:text-gray-300">
+            {{bookType.type}}
+          </label>
+        </div>
+      </ng-container>
+    </fieldset>
+    <button
+      type="submit"
+      class="mt-4 text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700">
+      Create
+    </button>
+  </form>
+</ng-container>
+
+<pop-up
+  [visible]="visible"
+  [iconMode]="iconMode"
+  [body]="body"
+  (closeEvent)="setCloseEvent()"
+  (okEvent)="setOkEvent()">
+</pop-up>
+
+
