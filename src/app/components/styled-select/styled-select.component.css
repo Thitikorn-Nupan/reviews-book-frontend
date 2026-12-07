@@ -1,0 +1,132 @@
+:host {
+  display: block;
+  position: relative;
+  min-width: 0;
+  width: 180px;
+  font-size: 12px;
+  color: var(--rb-fg);
+}
+
+:host:has(.select-trigger.is-open) {
+  z-index: 20;
+}
+
+.select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  background: var(--rb-surface);
+  border: 1px solid var(--rb-border);
+  border-radius: 12px;
+  text-align: left;
+  box-shadow: 0 2px 5px var(--rb-shadow);
+  transition: border-color 0.2s,
+  box-shadow 0.2s,
+  background 0.2s;
+}
+
+.select-trigger:hover {
+  border-color: var(--rb-focus);
+  background: var(--rb-hover);
+}
+
+.select-trigger.is-open {
+  border-color: var(--rb-focus);
+  box-shadow: 0 0 0 3px var(--rb-shadow);
+}
+
+.select-trigger:focus-visible {
+  outline: 2px solid var(--rb-focus);
+  outline-offset: 3px;
+}
+
+.selected-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-chevron {
+  flex-shrink: 0;
+  transition: transform 0.22s ease;
+  color: var(--rb-soft-fg);
+}
+
+.select-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+.select-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 100%;
+  width: max-content;
+  max-width: min(280px, 85vw);
+  padding: 6px;
+  border: 1px solid var(--rb-border);
+  border-radius: 14px;
+  background: var(--rb-surface);
+  box-shadow: 0 12px 30px var(--rb-shadow);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-5px) scale(0.98);
+  transform-origin: top right;
+  transition: opacity 0.18s,
+  transform 0.18s,
+  visibility 0.18s;
+}
+
+.select-popover.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.select-options {
+  max-height: 280px;
+  overflow-y: auto;
+  position: relative;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rb-spinner) transparent;
+}
+
+.select-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  text-align: left;
+  transition: background 0.15s;
+  overflow-wrap: anywhere;
+}
+
+.select-options button.highlighted {
+  background: var(--rb-hover);
+}
+
+.select-options button.selected {
+  background: var(--rb-hover);
+  color: var(--rb-accent);
+  font-weight: 600;
+}
+
+.option-check {
+  width: 14px;
+  flex-shrink: 0;
+  color: var(--rb-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
+}

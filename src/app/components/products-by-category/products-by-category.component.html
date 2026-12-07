@@ -1,105 +1,227 @@
-<ng-container *ngIf="bookType">
-
-  <div class="container flex items-center space-x-3" style="margin: 70px auto 0;max-width: max-content">
-    <h1 style="font-size: 40px" class="mb-4  font-extrabold leading-none tracking-tight text-gray-900 md:text-5xl lg:text-6xl dark:text-black mt-4 text-center p-3">
-      Category : {{ this.bookType.type }}
-    </h1>
-    <img class="rounded-t-lg w-fit max-h-10" [src]="'assets/icons/logo.png'" [alt]="this.bookType.type">
-  </div>
-
-  <ng-container *ngIf="booksByCategoryAndPageNumber">
-    <!-- cards -->
-    <div class="grid grid-cols-3 gap-2" style="max-width: 1300px; margin: 20px auto 0;">
-      <div *ngFor="let book of booksByCategoryAndPageNumber"
-           style="margin: 10px; height: 700px"
-           class="bg-gray-900 border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 p">
-        <img class="rounded-t-lg w-full" [src]="book.image" style="margin: 0 auto; padding: 20px; border-radius: 25px; height: 450px;width: 350px" alt="" />
-        <div class="p-5">
-          <h5 class="mb-2 text-2xl font-bold tracking-tight text-white dark:text-white">
-            {{ book.title.length > 30 ? book.title.substring(0,30)+'...' :  book.title}}
-          </h5>
-          <p class="mb-3 font-normal text-gray-400 dark:text-gray-400 overflow-auto" style="height:100px;max-height: 100px;">
-            {{ book.description }}
-          </p>
-          <div class="flex items-center justify-between pt-1 pb-1">
-            <span class=" font-bold text-white dark:text-white">{{ book.price | currency : "THB" }}</span>
-            <a
-              [routerLink]="'review'"
-              [queryParams]="{bid : book.bid}" type="button" class="text-white bg-blue-800 hover:bg-blue-900 focus:ring-4 focus:outline-none focus:ring-blue-200 font-medium rounded-lg text-xs px-3 py-0.5 me-2 text-center inline-flex items-center dark:bg-blue-600 dark:hover:bg-blue-700 dark:focus:ring-blue-800">
-              <svg class="me-2 h-3 w-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 20 14">
-                <path d="M10 0C4.612 0 0 5.336 0 7c0 1.742 3.546 7 10 7 6.454 0 10-5.258 10-7 0-1.664-4.612-7-10-7Zm0 10a3 3 0 1 1 0-6 3 3 0 0 1 0 6Z"/>
-              </svg>
-              {{ book.totalReviews }}
-              Review
-            </a>
-          </div>
-          <!-- / mean start on /review -->
-          <a
-             [routerLink]="'review'"
-             [queryParams]="{bid : book.bid}"
-             class="inline-flex font-medium items-center text-blue-600 hover:underline">
-            Go to review
-            <svg class="w-3 h-3 ms-2.5 rtl:rotate-[270deg]"
-                 aria-hidden="true"
-                 xmlns="http://www.w3.org/2000/svg"
-                 fill="none" viewBox="0 0 18 18">
-              <path stroke="currentColor"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    stroke-width="2"
-                    d="M15 11v4.833A1.166 1.166 0 0 1 13.833 17H2.167A1.167 1.167 0 0 1 1 15.833V4.167A1.166 1.166 0 0 1 2.167 3h4.618m4.447-2H17v5.768M9.111 8.889l7.778-7.778"/>
-            </svg>
-          </a>
-        </div>
+<main class="catalog-page">
+  <div class="catalog-shell">
+    <!--<nav class="breadcrumb" aria-label="เส้นทางหน้า">
+      <a routerLink="/books">หน้าหลัก</a><span aria-hidden="true">/</span
+      ><span>ชั้นหนังสือ</span>
+    </nav>-->
+    <header class="catalog-heading">
+      <div>
+        <p class="eyebrow">THE READING ROOM</p>
+        <h1>เล่มถัดไปที่คุณจะหลงรัก</h1>
+        <p class="intro">เลือกหนังสือที่ใช่ แล้วค้นพบมุมมองใหม่ผ่านรีวิวจากนักอ่าน</p>
       </div>
-    </div>
-    <!-- pagination -->
-    <div class="flex justify-end" style="max-width: 1300px; margin: 20px auto 0;">
-      <nav aria-label="Page navigation example">
-        <ul class="inline-flex -space-x-px text-sm mt-3 ">
-          <li>
+      <div class="heading-mark" aria-hidden="true">
+        อ่าน<br /><span>แล้วเล่า.</span>
+      </div>
+    </header>
+    <div class="catalog-layout">
+      <aside class="category-panel" aria-label="เลือกหมวดหนังสือ">
+        <h2>หมวดหนังสือ</h2>
+        <p>เลือกอ่านในแบบของคุณ</p>
+        <div class="category-list">
+          <a
+            routerLink="/books"
+            [queryParams]="{ q: search || null, sort: sort }"
+            [class.selected]="!category"
+            [attr.aria-current]="!category ? 'page' : null"
+            >หนังสือทั้งหมด <span aria-hidden="true">↗</span></a
+          >
+          <a
+            *ngFor="let item of categories"
+            routerLink="/books"
+            [queryParams]="{
+              category: item.documentId,
+              q: search || null,
+              sort: sort,
+            }"
+            [class.selected]="category === item.documentId"
+            [attr.aria-current]="category === item.documentId ? 'page' : null"
+            >{{ item.type }} <span aria-hidden="true">↗</span></a
+          >
+        </div>
+        <div class="reading-note">
+          <span aria-hidden="true">“</span>
+          <p>ทุกเล่มมีเรื่องเล่า<br />ทุกคนมีมุมมอง</p>
+          <small>พื้นที่เล็ก ๆ ของคนรักหนังสือ</small>
+        </div>
+      </aside>
+      <section
+        #results
+        class="catalog-results"
+        aria-labelledby="results-title"
+        [attr.aria-busy]="loading"
+      >
+        <div class="results-heading">
+          <div>
+            <h2 id="results-title">{{ categoryName }}</h2>
+            <p aria-live="polite">
+              {{ loading ? "กำลังจัดชั้นหนังสือ…" : total + " เล่มให้คุณค้นพบ" }}
+            </p>
+          </div>
+          <div class="mobile-category">
+            <span>หมวดหนังสือ</span>
+            <rb-styled-select
+              label="หมวดหนังสือ"
+              [options]="categoryOptions"
+              [value]="category"
+              (valueChange)="selectCategory($event)"
+            ></rb-styled-select>
+          </div>
+        </div>
+        <div class="catalog-toolbar">
+          <label class="search-field"
+            ><span aria-hidden="true">⌕</span
+            ><span class="sr-only">ค้นหาชื่อหนังสือ</span
+            ><input
+              type="search"
+              placeholder="ค้นหาชื่อหนังสือ…"
+              [ngModel]="search"
+              (ngModelChange)="searchChanged($event)"
+          /></label>
+          <div class="sort-field">
+            <span>เรียงตาม</span>
+            <rb-styled-select
+              label="เรียงตาม"
+              [options]="sortOptions"
+              [value]="sort"
+              (valueChange)="navigate({ sort: $event, page: null })"
+            ></rb-styled-select>
+          </div>
+        </div>
+        <div *ngIf="categoryError || error" class="state-panel" role="alert">
+          <h3>ยังเปิดชั้นหนังสือไม่ได้</h3>
+          <p>{{ error || "โหลดหมวดหนังสือไม่สำเร็จ กรุณาลองอีกครั้ง" }}</p>
+          <button type="button" (click)="retry()">ลองอีกครั้ง</button>
+        </div>
+        <div
+          *ngIf="loading && !books.length"
+          class="book-grid"
+          aria-hidden="true"
+        >
+          <div class="skeleton" *ngFor="let item of skeletons">
+            <div></div>
+            <span></span><span></span>
+          </div>
+        </div>
+        <ng-container *ngIf="!error && !categoryError">
+          <div
+            class="books-stage"
+            [class.is-loading]="loading && books.length > 0"
+          >
+            <rb-book-loading
+              *ngIf="loading && books.length"
+              [page]="paginationLoading ? page : null"
+            ></rb-book-loading>
+            <div *ngIf="!loading && !books.length" class="state-panel">
+              <span class="empty-icon" aria-hidden="true">⌕</span>
+              <h3>ยังไม่พบหนังสือที่คุณหา</h3>
+              <p>ลองค้นหาด้วยคำอื่น หรือเลือกดูหนังสือในหมวดอื่น</p>
+              <button type="button" (click)="reset()">ดูหนังสือทั้งหมด</button>
+            </div>
+            <div
+              class="book-grid"
+              *ngIf="books.length"
+              [attr.inert]="loading ? '' : null"
+            >
+              <article class="book-card" *ngFor="let book of books">
+                <a
+                  class="book-cover"
+                  routerLink="/books/review"
+                  [queryParams]="{ documentId: book.documentId }"
+                  [attr.aria-label]="'อ่านรีวิว ' + book.title"
+                  ><img
+                    [src]="catalog.imageUrl(book)"
+                    [alt]="
+                      book.cover?.alternativeText || 'ปกหนังสือ ' + book.title
+                    "
+                    loading="lazy"
+                    (error)="imageError($event)"
+                  /><span class="cover-tag">{{
+                    book.bookType?.type || categoryName
+                  }}</span></a
+                >
+                <div class="book-info">
+                  <p class="book-category">{{ book.bookType?.type }}</p>
+                  <h3>
+                    <a
+                      routerLink="/books/review"
+                      [queryParams]="{ documentId: book.documentId }"
+                      >{{ book.title }}</a
+                    >
+                  </h3>
+                  <p class="book-description">
+                    {{
+                      book.description || "รอคุณมาค้นพบเรื่องราว และแบ่งปันมุมมองของคุณ"
+                    }}
+                  </p>
+                  <div class="book-rating">
+                    <span class="star" aria-hidden="true">★</span
+                    ><strong>{{
+                      book.averageRating === null
+                        ? "ยังไม่มีคะแนน"
+                        : (book.averageRating | number: "1.1-1")
+                    }}</strong
+                    ><span>({{ book.totalReviews }} รีวิว)</span>
+                  </div>
+                  <div class="book-bottom">
+                    <span class="book-price">{{
+                      book.price | currency: "THB" : "symbol-narrow" : "1.0-2"
+                    }}</span><a
+                      routerLink="/books/review"
+                      [queryParams]="{ documentId: book.documentId }"
+                      >อ่านรีวิว <span aria-hidden="true">↗</span></a
+                    >
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+          <nav
+            *ngIf="pageCount > 1"
+            class="pagination"
+            aria-label="เปลี่ยนหน้าหนังสือ"
+          >
             <button
-              class="{{
-              pageSelected === 1
-              ?
-              'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-gray-700 border border-gray-300  dark:bg-gray-700 dark:border-gray-700 dark:text-gray-400  rounded-s-lg'
-              :
-              'flex items-center justify-center px-3 h-8 ms-0 leading-tight text-gray-500 bg-gray-700 border border-e-0 border-gray-300 rounded-s-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer'}}"
-              (click)="onUpdatePagePagination('P')" [disabled]="pageSelected == 1">
-              Previous
+              type="button"
+              (click)="changePage(page - 1)"
+              [disabled]="loading || page <= 1"
+              aria-label="หน้าก่อนหน้า"
+            >
+              ←
             </button>
-          </li>
-          <ng-container *ngFor="let page of getTotalPageNumberAsArray();">
-            <li>
-              <button
-                class=" {{
-                pageSelected === page
-                ?
-                'flex items-center justify-center px-3 h-8 text-white bg-gray-700 border border-gray-300 dark:bg-gray-700 dark:border-gray-700 dark:text-gray-400 '
-                :
-                'flex items-center justify-center px-3 h-8 ms-0 leading-tight text-gray-500 bg-gray-700 border border-e-0 border-gray-300  hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer'}}"
-                (click)="setPageNumberSelect(page)">
-                {{ page }}
-              </button>
-            </li>
-          </ng-container>
-          <li>
             <button
-              class="{{
-              pageSelected === getTotalPageNumberAsArray().length
-              ?
-              'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-gray-700 border border-gray-300 rounded-e-lg 0 dark:bg-gray-700 dark:border-gray-700 dark:text-gray-400 '
-              :
-              'flex items-center justify-center px-3 h-8 leading-tight text-gray-500 bg-gray-700 border border-gray-300 rounded-e-lg hover:bg-gray-100 hover:text-gray-700 dark:bg-gray-800 dark:border-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-white cursor-pointer'}}"
-              (click)="onUpdatePagePagination('N')" [disabled]="pageSelected == getTotalPageNumberAsArray().length">
-              Next
+              *ngFor="let number of pages"
+              type="button"
+              [class.current]="page === number"
+              [disabled]="loading || page === number"
+              [attr.aria-current]="page === number ? 'page' : null"
+              (click)="changePage(number)"
+            >
+              {{ number }}
             </button>
-          </li>
-        </ul>
-      </nav>
+            <button
+              type="button"
+              (click)="changePage(page + 1)"
+              [disabled]="loading || page >= pageCount"
+              aria-label="หน้าถัดไป"
+            >
+              →
+            </button>
+            <span class="pagination-status" role="status"
+              ><span
+                *ngIf="paginationLoading"
+                class="page-spinner"
+                aria-hidden="true"
+              ></span
+              >{{
+                paginationLoading
+                  ? "กำลังโหลดหน้า " + page
+                  : page + " / " + pageCount
+              }}</span
+            >
+          </nav>
+        </ng-container>
+      </section>
     </div>
-  </ng-container>
-
-
-</ng-container>
-
+  </div>
+</main>

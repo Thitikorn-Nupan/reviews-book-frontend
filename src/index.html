@@ -1,14 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="th">
 <head>
   <meta charset="utf-8">
+  <script>
+    (() => {
+      let theme = 'light';
+      try { if (localStorage.getItem('review-books-theme') === 'dark') theme = 'dark'; } catch {}
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
   <title>Reviews Book</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="assets/icons/logo.png">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer"/>
   <link rel="manifest" href="manifest.webmanifest">
-  <meta name="theme-color" content="#1976d2">
+  <meta name="theme-color" content="#31553e">
+  <script>if (document.documentElement.dataset.theme === 'dark') document.querySelector('meta[name="theme-color"]').content = '#1b1d21';</script>
 </head>
 <body>
   <app-root></app-root>

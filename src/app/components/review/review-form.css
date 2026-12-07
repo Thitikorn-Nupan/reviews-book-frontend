@@ -1,0 +1,196 @@
+.review-compose {
+  padding: 26px;
+  border: 1px solid var(--rb-border);
+  border-radius: 14px;
+  background: var(--rb-surface);
+  position: sticky;
+  top: 24px;
+  min-width: 0;
+}
+.compose-heading h2 {
+  font-size: 21px;
+}
+.session-note,
+.member-note {
+  margin: 20px 0;
+  font-size: 12px;
+  color: var(--rb-dim);
+}
+.guest-note {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  margin: 22px 0;
+  background: var(--rb-inset);
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.9;
+  color: var(--rb-dim);
+}
+.guest-note > span {
+  font-size: 22px;
+}
+.guest-note a {
+  color: var(--rb-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+fieldset:disabled {
+  opacity: 0.55;
+}
+.field-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 550;
+}
+.required {
+  color: var(--rb-dim);
+}
+.rating-input-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 9px 0;
+}
+.rating-stars {
+  display: flex;
+  gap: 1px;
+}
+.rating-stars button {
+  font-size: 29px;
+  line-height: 44px;
+  width: 33px;
+  color: var(--rb-border);
+}
+.rating-stars button.filled {
+  color: var(--rb-gold);
+}
+.rating-stars button:not(:disabled):hover {
+  color: var(--rb-gold);
+}
+input,
+textarea {
+  color: var(--rb-fg);
+  background: var(--rb-bg);
+  border: 1px solid var(--rb-border);
+  border-radius: 8px;
+  font-size: 14px;
+}
+input {
+  width: 76px;
+  min-height: 44px;
+  padding: 8px;
+}
+textarea {
+  display: block;
+  padding: 12px;
+  width: 100%;
+  resize: vertical;
+  line-height: 1.8;
+  min-height: 140px;
+}
+textarea::placeholder,
+input::placeholder {
+  color: var(--rb-dim);
+  opacity: 0.8;
+}
+.field-help,
+.comment-help {
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--rb-dim);
+}
+.comment-label {
+  margin: 22px 0 10px;
+}
+.comment-help {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 8px;
+}
+.comment-help span:last-child {
+  align-self: flex-end;
+}
+.field-error {
+  font-size: 12px;
+  line-height: 1.8;
+  margin-top: 7px;
+  color: var(--rb-error, #a33939);
+}
+.submit-button {
+  width: 100%;
+  margin-top: 20px;
+}
+.submit-button > span:last-child:not(.spinner) {
+  margin-left: auto;
+}
+.submit-message {
+  font-size: 12px;
+  padding: 12px;
+  line-height: 1.8;
+  background: var(--rb-inset);
+  border-radius: 8px;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.error-message {
+  color: var(--rb-error, #a33939);
+}
+.spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+.compose-heading p {
+  font-size: 12px;
+  color: var(--rb-dim);
+  line-height: 1.8;
+}
+
+@media (max-width: 1050px) {
+  .review-compose {
+    padding: 20px;
+  }
+  .rating-stars button {
+    width: 29px;
+  }
+}
+
+@media (max-width: 800px) {
+  .review-compose {
+    position: static;
+    grid-row: 1;
+  }
+  .review-compose form {
+    max-width: 100%;
+  }
+  .rating-input-row {
+    justify-content: flex-start;
+    gap: 24px;
+  }
+  .rating-stars button {
+    width: 38px;
+  }
+}
+
+@media (max-width: 600px) {
+  .rating-input-row {
+    gap: 10px;
+    justify-content: space-between;
+  }
+  .rating-stars button {
+    width: 31px;
+  }
+}

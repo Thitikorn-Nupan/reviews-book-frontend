@@ -1,3 +1,4 @@
+@import "./theme.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -13,9 +14,13 @@
      cut src/ will work good
    */
   src: url('assets/fonts/Roboto-Bold.ttf');
+  font-weight: 700;
+  font-display: swap;
 }
 * {
   margin: 0;
   padding: 0;
-  font-family: Roboto;
+  font-family: inherit;
 }
+
+body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; }

@@ -1,0 +1,81 @@
+:host {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 50px 12px;
+  background: var(--rb-veil);
+}
+.loading-message {
+  position: sticky;
+  top: 32vh;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--rb-border);
+  border-radius: 20px;
+  padding: 28px 34px;
+  background: var(--rb-panel);
+  box-shadow: 0 12px 40px var(--rb-shadow);
+  text-align: center;
+  animation: reveal 0.25s ease-out;
+}
+.loading-message strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.loading-message > span {
+  font-size: 12px;
+  color: var(--rb-dim);
+}
+.loading-book {
+  display: flex;
+  gap: 4px;
+  height: 32px;
+  align-items: center;
+  margin-bottom: 5px;
+}
+.loading-book i {
+  display: block;
+  width: 7px;
+  height: 24px;
+  border-radius: 3px;
+  background: var(--rb-loader);
+  animation: book-wave 0.9s ease-in-out infinite;
+}
+.loading-book i:nth-child(2) {
+  animation-delay: 0.15s;
+  background: var(--rb-loader);
+}
+.loading-book i:nth-child(3) {
+  animation-delay: 0.3s;
+  background: var(--rb-loader);
+}
+@keyframes book-wave {
+  0%,
+  100% {
+    transform: scaleY(0.65) rotate(-8deg);
+  }
+  50% {
+    transform: scaleY(1.2) rotate(0);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-message,
+  .loading-book i {
+    animation: none;
+  }
+}

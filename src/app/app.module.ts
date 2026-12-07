@@ -14,12 +14,13 @@ import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import { ManageHistoryReviewComponent } from './components/manage-history-review/manage-history-review.component';
 import { HistoryReviewComponent } from './components/history-review/history-review.component';
 import { LoginStatusComponent } from './components/login-status/login-status.component';
-import { ReviewComponent } from './components/review/review.component';
 import { SignInComponent } from './components/sign-in/sign-in.component';
 import { AddBookComponent } from './components/add-book/add-book.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import { PopupComponent } from './components/pop-up/popup.component';
 import { ManageBooksComponent } from './components/manage-books/manage-books.component';
+import { BookLoadingComponent } from './components/book-loading/book-loading.component';
+import { StyledSelectComponent } from './components/styled-select/styled-select.component';
 
 @NgModule({
   declarations: [
@@ -33,7 +34,6 @@ import { ManageBooksComponent } from './components/manage-books/manage-books.com
     ManageHistoryReviewComponent,
     HistoryReviewComponent,
     LoginStatusComponent,
-    ReviewComponent,
     SignInComponent,
     AddBookComponent,
     PopupComponent,
@@ -41,6 +41,8 @@ import { ManageBooksComponent } from './components/manage-books/manage-books.com
   ],
     imports: [
         BrowserModule,
+        StyledSelectComponent,
+        BookLoadingComponent,
         AppRoutingModule,
         HttpClientModule,
         NgOptimizedImage,

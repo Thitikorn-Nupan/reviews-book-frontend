@@ -1,0 +1,66 @@
+/* Shared colors for the catalog, navigation, dropdowns, loading states and footer. */
+:root {
+  --rb-bg: #f8f9f5;
+  --rb-surface: #ffffff;
+  --rb-fg: #24382e;
+  --rb-dim: #687260;
+  --rb-accent: #31553e;
+  --rb-on-accent: #ffffff;
+  --rb-soft-fg: #617052;
+  --rb-border: #dfe4d9;
+  --rb-inset: #edf0e8;
+  --rb-hover: #e9f0e2;
+  --rb-focus: #598444;
+  --rb-skeleton: #e5eadd;
+  --rb-badge: #fffffff0;
+  --rb-panel: #fffffff5;
+  --rb-veil: #f8f9f560;
+  --rb-shadow: #29442b14;
+  --rb-loader: #8b9e79;
+  --rb-spinner: #d6dfcc;
+  --rb-gold: #a68535;
+  --rb-error: #a33939;
+  --rb-footer: #233d31;
+  --rb-footer-fg: #f4f6ef;
+  --rb-footer-dim: #c2cebf;
+  --rb-footer-accent: #e3d5aa;
+  --rb-footer-line: #d9e2cb;
+  --rb-logo: #f0f3e8;
+}
+:root[data-theme="dark"] {
+  --rb-bg: #181a1e;
+  --rb-surface: #24272c;
+  --rb-fg: #edf0f4;
+  --rb-dim: #b3b8c1;
+  --rb-accent: #d1d7e0;
+  --rb-on-accent: #202329;
+  --rb-soft-fg: #aab2bf;
+  --rb-border: #41464f;
+  --rb-inset: #2c3036;
+  --rb-hover: #363c45;
+  --rb-focus: #becadd;
+  --rb-skeleton: #353a42;
+  --rb-badge: #24272cf5;
+  --rb-panel: #292d33fa;
+  --rb-veil: #181a1e70;
+  --rb-shadow: #00000038;
+  --rb-loader: #aab2bf;
+  --rb-spinner: #555e6b;
+  --rb-gold: #dec17e;
+  --rb-error: #f3a6a6;
+  --rb-footer: #1b1d21;
+  --rb-footer-fg: #edf0f4;
+  --rb-footer-dim: #b8bec8;
+  --rb-footer-accent: #d1d7e0;
+  --rb-footer-line: #41464f;
+  --rb-logo: #e1e4e8;
+}
+body {
+  background: var(--rb-bg);
+}
+[data-theme="dark"] rb-menubar,
+[data-theme="dark"] app-products-by-category,
+[data-theme="dark"] app-review,
+[data-theme="dark"] rb-footer {
+  color-scheme: dark;
+}

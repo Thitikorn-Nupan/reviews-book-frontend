@@ -1,4 +1,4 @@
-<ng-container *ngIf="jwtResponse.token !== '' && enableCard" >
+<ng-container *ngIf="jwtResponse.token !== '' && enableCard && user" >
   <div
     style="margin-left: 890px;justify-self: center;" >
     <div style="z-index: 10"
@@ -26,10 +26,10 @@
               </div>
               <div class="flex-1 min-w-0 ms-4">
                 <p class="text-sm font-medium text-gray-900 truncate dark:text-white">
-                  Username : {{user?.username }}
+                  Username : {{user.username }}
                 </p>
                 <p class="text-sm text-gray-500 truncate dark:text-gray-400">
-                  Authority : {{user?.authorities }}
+                  Authority : {{user.authorities }}
                 </p>
               </div>
               <div class="flex items-center text-white mr-4">

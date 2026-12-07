@@ -4,7 +4,6 @@ import {ProductsByCategoryComponent} from "./components/products-by-category/pro
 import {LoginComponent} from "./components/login/login.component";
 import {ManageHistoryReviewComponent} from "./components/manage-history-review/manage-history-review.component";
 import {HistoryReviewComponent} from "./components/history-review/history-review.component";
-import {ReviewComponent} from "./components/review/review.component";
 import {SignInComponent} from "./components/sign-in/sign-in.component";
 import {AddBookComponent} from "./components/add-book/add-book.component";
 import {ManageBooksComponent} from "./components/manage-books/manage-books.component";
@@ -17,7 +16,7 @@ const routes: Routes = [
   {path: 'mange-history-review', component: ManageHistoryReviewComponent},
   {path: 'mange-books', component: ManageBooksComponent},
   {path: 'history-review', component: HistoryReviewComponent},
-  {path: 'books/review', component: ReviewComponent},
+  {path: 'books/review', loadChildren: () => import('./components/review/review.module').then(module => module.ReviewModule)},
   {path: '',redirectTo:'/books',pathMatch:'full'},
 ];
 

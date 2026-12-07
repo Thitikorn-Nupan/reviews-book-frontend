@@ -52,8 +52,8 @@
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "7kb",
+                  "maximumError": "8kb"
                 }
               ],
               "outputHashing": "all",
@@ -80,7 +80,8 @@
               "buildTarget": "reviews-book-frontend-modify:build:production"
             },
             "development": {
-              "buildTarget": "reviews-book-frontend-modify:build:development"
+              "buildTarget": "reviews-book-frontend-modify:build:development",
+              "proxyConfig": "proxy.conf.json"
             }
           },
           "defaultConfiguration": "development"
@@ -112,5 +113,8 @@
         }
       }
     }
+  },
+  "cli": {
+    "analytics": false
   }
 }

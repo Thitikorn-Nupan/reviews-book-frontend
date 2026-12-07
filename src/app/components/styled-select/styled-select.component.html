@@ -1,0 +1,65 @@
+<button
+  #trigger
+  type="button"
+  class="select-trigger"
+  role="combobox"
+  aria-haspopup="listbox"
+  [class.is-open]="open"
+  [attr.aria-label]="label"
+  [attr.aria-expanded]="open"
+  [attr.aria-controls]="id"
+  [attr.aria-activedescendant]="open ? id + '-' + active : null"
+  (click)="toggle()"
+  (keydown)="keydown($event)"
+>
+  <span class="selected-label">{{ selectedLabel }}</span>
+  <svg
+    class="select-chevron"
+    [class.is-open]="open"
+    width="16"
+    height="16"
+    viewBox="0 0 24 24"
+    fill="none"
+    aria-hidden="true"
+  >
+    <path
+      d="m6 9 6 6 6-6"
+      stroke="currentColor"
+      stroke-width="1.8"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </svg>
+</button>
+<div
+  class="select-popover"
+  [class.is-open]="open"
+  [attr.inert]="open ? null : ''"
+  [attr.aria-hidden]="!open"
+>
+  <div
+    class="select-options"
+    role="listbox"
+    [id]="id"
+    [attr.aria-label]="label"
+  >
+    <button
+      *ngFor="let option of options; let index = index; trackBy: trackOption"
+      type="button"
+      role="option"
+      tabindex="-1"
+      [id]="id + '-' + index"
+      [attr.aria-selected]="option.value === value"
+      [class.selected]="option.value === value"
+      [class.highlighted]="index === active"
+      (pointermove)="active = index"
+      (click)="choose(option)"
+    >
+      <span>{{ option.label }}</span><span
+        class="option-check"
+        aria-hidden="true"
+        >{{ option.value === value ? "✓" : "" }}</span
+      >
+    </button>
+  </div>
+</div>

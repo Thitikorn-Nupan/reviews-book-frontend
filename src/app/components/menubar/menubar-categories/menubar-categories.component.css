@@ -1,8 +1,44 @@
-button {
-  transition: .3s ;
-
+:host {
+  display: block;
+  min-width: 0;
 }
-button:hover{
-  transition:ease-in-out .1s;
-  font-size: 15px;
+.category-select {
+  position: relative;
+}
+rb-styled-select {
+  width: 180px;
+}
+.message {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 220px;
+  padding: 12px;
+  border: 1px solid var(--rb-border);
+  border-radius: 10px;
+  background: var(--rb-surface);
+  box-shadow: 0 8px 24px var(--rb-shadow);
+  font-size: 12px;
+  color: var(--rb-dim);
+  z-index: 21;
+}
+.message button {
+  color: var(--rb-accent);
+  text-decoration: underline;
+  padding: 4px 0;
+}
+.message button:focus-visible {
+  outline: 2px solid var(--rb-focus);
+  outline-offset: 2px;
+}
+@media (max-width: 1050px) {
+  rb-styled-select {
+    width: 100%;
+  }
+  .message {
+    position: static;
+    width: 100%;
+    margin-top: 8px;
+    box-shadow: none;
+  }
 }
