@@ -1,137 +1,270 @@
-import {Component, OnInit} from '@angular/core';
-import {Review} from "../../entities/review";
-import {ReviewService} from "../../services/review.service";
-import {Router} from "@angular/router";
-import {UsefulFunctionService} from "../../services/useful-function-service";
-import {Book} from "../../entities/book";
-import {FormControl, FormGroup, Validators} from "@angular/forms";
-import {User} from "../../entities/user";
-import {WebStorageService} from "../../services/web-storage.service";
-
-
-//***** Clear
+import { CommonModule, registerLocaleData } from '@angular/common';
+import thai from '@angular/common/locales/th';
+import {
+  Component,
+  DestroyRef,
+  HostListener,
+  OnInit,
+  inject,
+} from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  combineLatest,
+  finalize,
+  of,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs';
+import {
+  BookReview,
+  BookReviewService,
+} from '../../services/book-review.service';
+import { CatalogService } from '../../services/catalog.service';
+import { AlertService } from '../../services/alert.service';
+import { ConfirmService } from '../../services/confirm.service';
+import { UserRegisterService } from '../../services/user-register.service';
+import { apiErrorMessage, pageNumbers } from '../../services/api-feedback';
+import { createReviewForm } from '../../services/review-form';
+import { StyledSelectComponent } from '../styled-select/styled-select.component';
+registerLocaleData(thai);
 @Component({
   selector: 'app-history-review',
+  standalone: true,
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, StyledSelectComponent],
   templateUrl: './history-review.component.html',
-  styleUrl: './history-review.component.css'
+  styleUrls: ['../workspace-page.css', './history-review.component.css'],
 })
 export class HistoryReviewComponent implements OnInit {
-
-  protected readonly FunctionsService = UsefulFunctionService;
-  private declare user : User | null
-  // Book Card
-  protected bookCard: boolean = false
-  protected declare book : Book
-  // Form Edit
-  protected formEditCard: boolean = false
-  protected declare formGroupEdit : FormGroup
-  protected declare reviewEdit: Review
-  // Table
-  protected reviews: Review[] = [];
-
-  // ** Popup
-  protected iconMode : 'WARN' | 'ERROR' | 'SUCCESS' = 'WARN';
-  public visible : boolean = false;
-  protected body! : string;
-
-  constructor(private readonly reviewService: ReviewService,
-              private readonly router: Router,
-              private readonly webStorageService : WebStorageService) {
+  protected readonly auth = inject(UserRegisterService);
+  protected readonly catalog = inject(CatalogService);
+  private readonly service = inject(BookReviewService);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly router = inject(Router);
+  private readonly alerts = inject(AlertService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly reload$ = new Subject<void>();
+  protected readonly allReviews =
+    this.route.snapshot.data['allReviews'] === true;
+  protected readonly search = new FormControl('', { nonNullable: true });
+  protected readonly form = createReviewForm();
+  protected readonly sortOptions = [
+    { value: 'reviewedAt:desc', label: 'รีวิวล่าสุด' },
+    { value: 'rating:desc', label: 'คะแนนสูงสุด' },
+    { value: 'rating:asc', label: 'คะแนนต่ำสุด' },
+  ];
+  protected items: BookReview[] = [];
+  protected page = 1;
+  protected pageCount = 0;
+  protected total = 0;
+  protected sort = 'reviewedAt:desc';
+  protected loading = true;
+  protected error = '';
+  protected pending = false;
+  protected saving = false;
+  protected editing: BookReview | null = null;
+  protected mutationError = '';
+  protected get pages(): number[] {
+    return pageNumbers(this.page, this.pageCount);
   }
-
+  isSaving(): boolean {
+    return this.saving;
+  }
+  hasUnsavedChanges(): boolean {
+    return !!this.editing && this.form.dirty;
+  }
+  @HostListener('window:beforeunload', ['$event']) beforeUnload(
+    event: BeforeUnloadEvent,
+  ): void {
+    if (this.isSaving() || this.hasUnsavedChanges()) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  }
   ngOnInit(): void {
-    this.user = this.webStorageService.getUserFormToken()
-    if (this.user) {
-      this.loadReviewsByUserId(this.user.uid)
-      this.formGroupEdit = new FormGroup({
-        comment: new FormControl(null,Validators.required),
-        rating: new FormControl(null,Validators.required)
+    combineLatest([
+      this.route.queryParamMap,
+      this.reload$.pipe(startWith(undefined)),
+    ])
+      .pipe(
+        tap(([params]) => {
+          this.loading = true;
+          this.error = '';
+          const page = Number(params.get('page') || 1);
+          this.page = Number.isSafeInteger(page) && page > 0 ? page : 1;
+          this.sort = this.sortOptions.some(
+            (option) => option.value === params.get('sort'),
+          )
+            ? params.get('sort')!
+            : 'reviewedAt:desc';
+          this.search.setValue((params.get('search') || '').slice(0, 200), {
+            emitEvent: false,
+          });
+        }),
+        switchMap(() =>
+          this.service
+            .getHistory(
+              this.allReviews,
+              this.page,
+              this.search.value.trim(),
+              this.sort,
+            )
+            .pipe(
+              catchError((error) => {
+                this.error = apiErrorMessage(error);
+                this.alerts.error('โหลดประวัติรีวิวไม่สำเร็จ', this.error);
+                return of(null);
+              }),
+            ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((response) => {
+        this.loading = false;
+        if (!response) return;
+        this.items = response.data;
+        this.total = response.meta.pagination.total;
+        this.pageCount = response.meta.pagination.pageCount;
+        if (this.page > Math.max(1, this.pageCount))
+          this.changePage(Math.max(1, this.pageCount));
+      });
+  }
+  protected reload(): void {
+    if (!this.pending) this.reload$.next();
+  }
+  protected filter(sort = this.sort): void {
+    if (this.pending || this.editing) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: this.search.value.trim() || null,
+        sort,
+        page: null,
+      },
+    });
+  }
+  protected clearSearch(): void {
+    this.search.setValue('');
+    this.filter();
+  }
+  protected changePage(page: number): void {
+    if (this.pending || this.editing) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: page > 1 ? page : null },
+      queryParamsHandling: 'merge',
+    });
+  }
+  protected edit(item: BookReview): void {
+    if (this.pending || this.editing) return;
+    this.editing = item;
+    this.mutationError = '';
+    this.form.reset({ comment: item.comment, rating: Number(item.rating) });
+    setTimeout(() => document.getElementById('history-comment')?.focus());
+  }
+  protected cancelEdit(): void {
+    if (this.pending) return;
+    this.editing = null;
+    this.form.reset();
+    this.mutationError = '';
+  }
+  protected save(): void {
+    if (!this.editing || this.pending) return;
+    this.form.markAllAsTouched();
+    if (this.form.invalid) {
+      this.alerts.warning(
+        'ตรวจสอบรีวิวอีกครั้ง',
+        'กรุณาระบุข้อความและคะแนนให้ถูกต้อง',
+      );
+      return;
+    }
+    if (!this.form.dirty) {
+      this.cancelEdit();
+      return;
+    }
+    const item = this.editing;
+    const data = {
+      comment: this.form.controls.comment.value.trim(),
+      rating: this.form.controls.rating.value!,
+    };
+    this.pending = true;
+    this.mutationError = '';
+    this.confirm
+      .ask({
+        title: 'บันทึกการแก้ไขรีวิว?',
+        detail: `หนังสือ: ${item.book?.title || 'ไม่พบหนังสือ'}\nคะแนนใหม่: ${data.rating} / 5\n${this.allReviews ? 'การแก้ไขนี้จะเปลี่ยนรีวิวของผู้เขียนที่แสดงอยู่' : 'รีวิวของคุณจะอัปเดตทันทีหลังบันทึก'}`,
+        label: 'บันทึกการแก้ไข',
       })
-      this.reviewEdit = new Review()
-    }
-    else {
-      this.visible = true
-      this.iconMode = 'ERROR'
-      this.body = 'You are not allow here!'
-    }
+      .pipe(
+        switchMap((confirmed) => {
+          if (!confirmed) return EMPTY;
+          this.saving = true;
+          return this.service.updateReview(item.documentId, data);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.pending = false;
+          this.saving = false;
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.editing = null;
+          this.form.reset();
+          this.alerts.success(
+            'แก้ไขรีวิวแล้ว',
+            'ข้อความและคะแนนของคุณได้รับการอัปเดต',
+          );
+          this.reload$.next();
+        },
+        error: (error) => {
+          this.mutationError = apiErrorMessage(error);
+          this.alerts.error('แก้ไขรีวิวไม่สำเร็จ', this.mutationError);
+        },
+      });
   }
-
-  private loadReviewsByUserId(uid : number) : void {
-    this.reviewService.initialReviewsForUser(uid)
-    this.reviewService.reviewsForUserObservable.subscribe((reviews : Review[]) : void  => {
-      this.reviews = reviews
-      this.sortReviewsById()
-    })
-  }
-
-  // Action buttons
-  protected enableBookCard(book: any) {
-    this.bookCard = true;
-    this.book = book
-    // For testing on local
-    // this.book.image = book.image.replace('http://thitikorn-nupan.com','http://localhost:4200')
-  }
-
-  protected enableFormEdit(review: Review): void {
-    this.formEditCard = true
-    this.reviewEdit = review // i don't need a two way
-    this.formGroupEdit.patchValue({
-      comment : this.reviewEdit.comment,
-      rating : this.reviewEdit.rating,
-    })
-  }
-
-  protected editReview(): void {
-    if (this.formGroupEdit.valid) {
-      const values : any = this.formGroupEdit.value
-      this.reviewEdit.rating = values.rating
-      this.reviewEdit.comment = values.comment
-      this.reviewService.updateReviewForPopup(this.reviewEdit).subscribe((res: boolean) => {
-        if (res) {
-          this.visible = true
-          this.iconMode = 'SUCCESS'
-          this.body = 'Edited Review Successfully'
-        }
-      },(errorResponse): void => {
-        if (errorResponse['error']['message']) {
-          this.visible = true
-          this.iconMode = 'ERROR'
-          this.body = errorResponse['error']['message']
-        }
+  protected remove(item: BookReview): void {
+    if (this.pending || this.editing) return;
+    this.pending = true;
+    this.confirm
+      .ask({
+        title: 'ลบรีวิวนี้?',
+        detail: `หนังสือ: ${item.book?.title || 'ไม่พบหนังสือ'}\nรีวิวและคะแนนนี้จะถูกลบออกจากหนังสือ และไม่สามารถย้อนคืนได้`,
+        label: 'ลบรีวิว',
+        danger: true,
       })
-    } else {
-      this.visible = true
-      this.iconMode = 'WARN'
-      this.body = 'Inputs are invalid'
-    }
+      .pipe(
+        switchMap((confirmed) => {
+          if (!confirmed) return EMPTY;
+          this.saving = true;
+          return this.service.deleteReview(item.documentId);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.pending = false;
+          this.saving = false;
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.alerts.success('ลบรีวิวแล้ว', 'คะแนนรวมของหนังสือจะคำนวณใหม่');
+          this.reload$.next();
+        },
+        error: (error) =>
+          this.alerts.error('ลบรีวิวไม่สำเร็จ', apiErrorMessage(error)),
+      });
   }
-
-  protected removeReview(rid: number) : void {
-    this.reviewService.deleteReviewForUserForPopup(rid,this.user?.uid!).subscribe((res: boolean) => {
-      if (res) {
-        this.visible = true
-        this.iconMode = 'SUCCESS'
-        this.body = 'Removed Review Successfully'
-        this.reviewService.initialReviewsForUser(this.user?.uid!) // have to update reviewsForUserObservable
-      }
-    })
+  protected imageError(event: Event): void {
+    (event.target as HTMLImageElement).src =
+      'assets/images/book-placeholder.svg';
   }
-
-  private sortReviewsById(): void {
-    this.reviews.sort((a, b) => b.rid - a.rid);
+  protected track(_index: number, item: BookReview): string {
+    return item.documentId;
   }
-
-  protected setCloseEvent(): void {
-    this.visible = false;
-    if (this.body ==='You are not allow here!') {
-      this.router.navigate(['']).then(() => { // case another try to access
-        this.webStorageService.clearSession()
-      })
-    }
-  }
-
-  protected setOkEvent(): void {
-    this.visible = false;
-  }
-
 }

@@ -1,19 +1,16 @@
 <div class="account-links">
-  <ng-container [ngSwitch]="user?.authorities">
-    <a *ngSwitchCase="'USER'" routerLink="/history-review">รีวิวของฉัน</a>
-    <a *ngSwitchCase="'ADMIN'" routerLink="/mange-history-review">จัดการรีวิว</a>
+  <ng-container *ngIf="!auth.user(); else member">
+    <a
+      routerLink="/login"
+      [queryParams]="{ returnUrl }"
+      routerLinkActive="current"
+    >เข้าสู่ระบบ</a
+    >
+    <a class="register-link" routerLink="/sign-in" [queryParams]="{ returnUrl }"
+    >สมัครสมาชิก <span aria-hidden="true">↗</span></a
+    >
   </ng-container>
-  <ng-container *ngIf="user?.authorities === 'ADMIN'"
-    ><a routerLink="/mange-books">จัดการหนังสือ</a
-    ><a routerLink="/add-new-book">เพิ่มหนังสือ</a></ng-container
-  >
-  <ng-container *ngIf="!jwtResponse.token"
-    ><a routerLink="/login">เข้าสู่ระบบ</a
-    ><a class="register-link" routerLink="/sign-in"
-      >สมัครสมาชิก <span aria-hidden="true">↗</span></a
-    ></ng-container
-  >
-  <button *ngIf="jwtResponse.token" type="button" (click)="logout()">
-    ออกจากระบบ
-  </button>
+  <ng-template #member>
+    <rb-login-status></rb-login-status>
+  </ng-template>
 </div>

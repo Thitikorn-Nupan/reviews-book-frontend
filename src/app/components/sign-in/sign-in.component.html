@@ -1,47 +1,170 @@
-<ng-container *ngIf="form">
-  <form
-    [formGroup]="form"
-    (ngSubmit)="signInThenLogin()"
-    class="max-w-sm mx-auto bg-gray-900 p-4 mt-3 rounded-2xl" style="margin-top: 150px">
-    <h1 style="font-size: 40px" class="font-extrabold leading-none tracking-tight t md:text-5xl lg:text-6xl dark:text-white text-center mt-2 text-white">Sign In</h1>
-    <div class="mb-5">
-      <label for="email" class="block mb-2 text-sm font-medium  dark:text-white text-white">Email
-        <label *ngIf="form.get('username')?.hasError('required') && form.get('username')?.touched" class="text-red-800">
-          *
-        </label>
-      </label>
-      <input
-        [formControlName]="'username'"
-        type="email"
-        id="email"
-        placeholder="email..."
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 "
-        required />
-    </div>
-    <div class="mb-5">
-      <label for="password" class="block mb-2 text-sm font-medium text-white dark:text-white">Password
-        <label *ngIf="form.get('password')?.hasError('required') && form.get('password')?.touched" class="text-red-800">
-          *
-        </label>
-      </label>
-      <input
-        [formControlName]="'password'"
-        type="password"
-        id="password"
-        placeholder="password..."
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500" required />
-    </div>
-    <button type="submit" class="text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700">
-      Sign In
-    </button>
-  </form>
-</ng-container>
-
-
-<pop-up
-  [visible]="visible"
-  [iconMode]="iconMode"
-  [body]="body"
-  (closeEvent)="setCloseEvent()"
-  (okEvent)="setOkEvent()">
-</pop-up>
+<main class="auth-page registration" id="main-content">
+  <a class="back-link" routerLink="/books"
+    ><span aria-hidden="true">←</span> กลับไปชั้นหนังสือ</a
+  >
+  <div class="auth-layout">
+    <section class="auth-story" aria-labelledby="join-title">
+      <span class="eyebrow">YOUR NEXT CHAPTER STARTS HERE</span>
+      <h1 id="join-title">
+        ให้ทุกเล่มที่อ่าน<br />มีเรื่องราว<span>ให้บอกต่อ</span>
+      </h1>
+      <p class="story-description">
+        ร่วมเป็นส่วนหนึ่งของพื้นที่เล็ก ๆ สำหรับคนรักหนังสือ<br
+          class="desktop-break"
+        />ค้นพบมุมมองใหม่ และแบ่งปันรีวิวในแบบของคุณ
+      </p>
+      <div class="book-scene" aria-hidden="true">
+        <div class="book-spine"></div>
+        <div class="book-cover">
+          <span>YOUR<br />NEXT<br />CHAPTER</span
+          ><i>เริ่มต้นที่เรื่องราวของคุณ</i>
+          <div class="cover-mark">✦</div>
+        </div>
+        <div class="book-caption">GOOD STORIES BRING US TOGETHER.</div>
+      </div>
+      <p class="story-footnote">
+        <span aria-hidden="true">✦</span> สมัครฟรี
+        แล้วเริ่มต้นรีวิวเล่มโปรดของคุณ
+      </p>
+    </section>
+    <section class="auth-card" aria-labelledby="register-title">
+      <nav class="auth-tabs" aria-label="บัญชีผู้ใช้">
+        <a routerLink="/login" [queryParams]="{ returnUrl }">เข้าสู่ระบบ</a>
+        <a
+          class="selected"
+          routerLink="/sign-in"
+          [queryParams]="{ returnUrl }"
+          aria-current="page"
+          >สมัครสมาชิก</a
+        >
+      </nav>
+      <span class="card-eyebrow">JOIN OUR READING COMMUNITY</span>
+      <h2 id="register-title">
+        {{ registered ? "สมัครสมาชิกสำเร็จ" : "เริ่มเรื่องราวบทใหม่" }}
+      </h2>
+      <ng-container *ngIf="!registered; else confirmation">
+        <p class="card-description">สร้างบัญชีเพื่อเริ่มเขียนรีวิวหนังสือ</p>
+        <form
+          [formGroup]="form"
+          (ngSubmit)="signInThenLogin()"
+          [attr.aria-busy]="submitting"
+          novalidate
+        >
+          <div *ngIf="error" class="form-error" role="alert">{{ error }}</div>
+          <div class="field">
+            <label for="register-username">ชื่อผู้ใช้</label>
+            <input
+              id="register-username"
+              formControlName="username"
+              autocomplete="username"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="ชื่อที่จะแสดงเมื่อคุณเขียนรีวิว"
+              [readOnly]="submitting"
+              [attr.aria-invalid]="invalid('username')"
+              aria-describedby="username-hint username-error"
+            />
+            <small id="username-hint" class="field-hint"
+              >3–40 ตัวอักษร ใช้ตัวอักษร ตัวเลข จุด ขีดกลาง หรือขีดล่าง</small
+            >
+            <small
+              id="username-error"
+              class="field-error"
+              *ngIf="invalid('username')"
+              >กรุณากรอกชื่อผู้ใช้ตามรูปแบบด้านบน โดยไม่มีช่องว่าง</small
+            >
+          </div>
+          <div class="field">
+            <label for="register-email">อีเมล</label>
+            <input
+              id="register-email"
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="name@example.com"
+              [readOnly]="submitting"
+              [attr.aria-invalid]="invalid('email')"
+              aria-describedby="email-error"
+            />
+            <small id="email-error" class="field-error" *ngIf="invalid('email')"
+              >กรุณากรอกอีเมลให้ถูกต้อง</small
+            >
+          </div>
+          <div class="field">
+            <label for="register-password">รหัสผ่าน</label>
+            <div class="password-field">
+              <input
+                id="register-password"
+                [type]="showPassword ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="new-password"
+                placeholder="อย่างน้อย 8 ตัวอักษร"
+                [readOnly]="submitting"
+                [attr.aria-invalid]="invalid('password')"
+                aria-describedby="register-password-hint register-password-error"
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                (click)="showPassword = !showPassword"
+                [attr.aria-label]="
+                  showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'
+                "
+                [attr.aria-pressed]="showPassword"
+              >
+                {{ showPassword ? "ซ่อน" : "แสดง" }}
+              </button>
+            </div>
+            <small id="register-password-hint" class="field-hint"
+              >อย่างน้อย 8 ตัวอักษร และไม่เกิน 72 ไบต์</small
+            >
+            <small
+              id="register-password-error"
+              class="field-error"
+              *ngIf="invalid('password')"
+              >กรุณาใช้รหัสผ่านอย่างน้อย 8 ตัวอักษร และไม่เกิน 72 ไบต์</small
+            >
+          </div>
+          <div class="field">
+            <label for="register-confirmation">ยืนยันรหัสผ่าน</label>
+            <input
+              id="register-confirmation"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="confirmation"
+              autocomplete="new-password"
+              placeholder="กรอกรหัสผ่านอีกครั้ง"
+              [readOnly]="submitting"
+              [attr.aria-invalid]="invalid('confirmation')"
+              aria-describedby="confirmation-error"
+            />
+            <small
+              id="confirmation-error"
+              class="field-error"
+              *ngIf="invalid('confirmation')"
+              >กรุณากรอกรหัสผ่านให้ตรงกัน</small
+            >
+          </div>
+          <button class="submit-button" type="submit" [disabled]="submitting">
+            <span *ngIf="submitting" class="spinner" aria-hidden="true"></span
+            >{{ submitting ? "กำลังสร้างบัญชี…" : "สร้างบัญชีและเริ่มต้นใช้งาน"
+            }}<span *ngIf="!submitting" aria-hidden="true">→</span>
+          </button>
+        </form>
+        <p class="session-hint">สมัครสำเร็จแล้วเข้าสู่ระบบให้อัตโนมัติ</p>
+      </ng-container>
+      <ng-template #confirmation
+        ><p class="confirmation-note" role="status">
+          กรุณาตรวจสอบกล่องจดหมายและยืนยันอีเมลของคุณ จากนั้นกลับมาเข้าสู่ระบบ
+        </p></ng-template
+      >
+      <p class="switch-auth">
+        มีบัญชีแล้ว?
+        <a routerLink="/login" [queryParams]="{ returnUrl }"
+          >เข้าสู่ระบบ <span aria-hidden="true">↗</span></a
+        >
+      </p>
+    </section>
+  </div>
+</main>

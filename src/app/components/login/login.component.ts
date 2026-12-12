@@ -1,73 +1,72 @@
-import {Component, OnInit} from '@angular/core';
-import {Login} from "../../entities/register/login";
-import {UserRegisterService} from "../../services/user-register.service";
-import {FormControl, FormGroup, Validators} from "@angular/forms";
-import {WebStorageService} from "../../services/web-storage.service";
-import {Router} from "@angular/router";
-import {JwtResponse} from "../../entities/register/jwt-response";
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UserRegisterService } from '../../services/user-register.service';
+
+export function safeReturnUrl(value: string | null): string {
+  return value &&
+    /^\/(?:books(?:\/review)?|history-review|manage-reviews|manage-books(?:\/[a-z0-9]+\/edit)?|add-new-book)(?:[?#]|$)/i.test(value) &&
+    !value.includes('\\')
+    ? value
+    : '/books';
+}
 
 @Component({
   selector: 'app-login',
   templateUrl: './login.component.html',
-  styleUrl: './login.component.css'
+  styleUrls: ['../auth-page.css'],
 })
 export class LoginComponent implements OnInit {
-
-  protected declare form: FormGroup;
-  protected declare loginRequest : Login
-  // ** Popup
-  protected iconMode : 'WARN' | 'ERROR' = 'WARN';
-  public visible : boolean = false;
-  protected body! : string;
-
-  constructor(private readonly userRegisterService: UserRegisterService,
-              private readonly webStorageService: WebStorageService,
-              private readonly router: Router) {
-  }
+  protected readonly auth = inject(UserRegisterService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly returnUrl = safeReturnUrl(
+    this.route.snapshot.queryParamMap.get('returnUrl'),
+  );
+  protected readonly form = new FormGroup({
+    identifier: new FormControl('', {
+      nonNullable: true,
+      validators: [
+        Validators.required,
+        (control) => (control.value.trim() ? null : { blank: true }),
+      ],
+    }),
+    password: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required],
+    }),
+  });
+  protected submitting = false;
+  protected showPassword = false;
+  protected error = '';
 
   ngOnInit(): void {
-    if (this.webStorageService.getUserFormToken() !== null) { // case user still logged in
-      this.router.navigate(['']).then(() => location.reload());
-    } else {
-      this.form = new FormGroup({
-          username: new FormControl(null,Validators.required),
-          password: new FormControl(null,Validators.required)
-        }
+    if (this.auth.user())
+      void this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
+  }
+
+  protected login(): void {
+    if (this.submitting) return;
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    this.error = '';
+    this.submitting = true;
+    const { identifier, password } = this.form.getRawValue();
+    this.auth
+      .login(identifier, password)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.submitting = false)),
       )
-    }
+      .subscribe({
+        next: () => {
+          this.form.reset();
+          void this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
+        },
+        error: (error) => (this.error = this.auth.errorMessage(error)),
+      });
   }
-
-  protected login() : void {
-    if (this.form.valid) {
-      this.loginRequest = new Login()
-      const values : any = this.form.value
-      this.loginRequest.username = values.username
-      this.loginRequest.password = values.password
-      this.userRegisterService.loginForPopup(this.loginRequest).subscribe((jwtResponse : JwtResponse) => {
-        if (jwtResponse !== null) {
-          this.webStorageService.setSession("jwtResponse",jwtResponse);
-          this.router.navigate(['']).then(() => {
-            window.location.reload();
-          })
-        }
-      },(errorResponse) => {
-        this.visible = true
-        this.iconMode = 'ERROR'
-        this.body = errorResponse['error']['message']
-      })
-    } else {
-      this.visible = true
-      this.iconMode = 'WARN'
-      this.body = 'Warning invalid input!'
-    }
-  }
-
-  protected setCloseEvent() : void {
-    this.visible = false;
-  }
-
-  protected setOkEvent() : void{
-    this.visible = false;
-  }
-
 }

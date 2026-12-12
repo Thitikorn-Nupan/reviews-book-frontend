@@ -1,67 +1,107 @@
-import {Component, OnInit} from '@angular/core';
-import {Login} from "../../entities/register/login";
-import {UserRegisterService} from "../../services/user-register.service";
-import {FormControl, FormGroup, Validators} from "@angular/forms";
-import {WebStorageService} from "../../services/web-storage.service";
-import {Router} from "@angular/router";
-import {JwtResponse} from "../../entities/register/jwt-response";
+import { Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { finalize } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { UserRegisterService } from '../../services/user-register.service';
+import { safeReturnUrl } from '../login/login.component';
 
 @Component({
   selector: 'app-sign-in',
   templateUrl: './sign-in.component.html',
-  styleUrl: './sign-in.component.css'
+  styleUrls: ['../auth-page.css'],
 })
-export class SignInComponent implements OnInit{
-
-  protected declare form : FormGroup;
-  protected declare loginRequest : Login
-  // ** Popup
-  protected iconMode : 'WARN' | 'ERROR' = 'WARN';
-  public visible : boolean = false;
-  protected body! : string;
-
-  constructor(private readonly userRegisterService: UserRegisterService,
-              private readonly webStorageService: WebStorageService,
-              private readonly router: Router) {}
+export class SignInComponent implements OnInit {
+  protected readonly auth = inject(UserRegisterService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  protected readonly returnUrl = safeReturnUrl(
+    this.route.snapshot.queryParamMap.get('returnUrl'),
+  );
+  protected readonly form = new FormGroup(
+    {
+      username: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.pattern(/^[\p{L}\p{N}_.-]{3,40}$/u),
+        ],
+      }),
+      email: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          (control) => Validators.email(new FormControl(control.value.trim())),
+        ],
+      }),
+      password: new FormControl('', {
+        nonNullable: true,
+        validators: [
+          Validators.required,
+          Validators.minLength(8),
+          (control) =>
+            new TextEncoder().encode(control.value).length <= 72
+              ? null
+              : { bytes: true },
+        ],
+      }),
+      confirmation: new FormControl('', {
+        nonNullable: true,
+        validators: [Validators.required],
+      }),
+    },
+    {
+      validators: (group) =>
+        group.get('password')?.value === group.get('confirmation')?.value
+          ? null
+          : { mismatch: true },
+    },
+  );
+  protected submitting = false;
+  protected showPassword = false;
+  protected error = '';
+  protected registered = false;
 
   ngOnInit(): void {
-    this.form = new FormGroup({
-        username: new FormControl(null,Validators.required),
-        password: new FormControl(null,Validators.required)
-      }
-    )
- }
-
-  protected signInThenLogin() : void {
-    if (this.form.valid) {
-      this.loginRequest = new Login()
-      this.loginRequest.username = this.form.get('username')?.value;
-      this.loginRequest.password = this.form.get('password')?.value;
-      this.userRegisterService.signInForPopup(this.loginRequest).subscribe(response => {
-        if (response) {
-          this.userRegisterService.loginForPopup(this.loginRequest).subscribe((jwtResponse : JwtResponse) : void => {
-            this.webStorageService.setSession("jwtResponse",jwtResponse);
-            this.router.navigate(['']).then(() => (window.location.reload()))
-          })
-        } // else mean username exists
-      },(errorResponse) => {
-        this.visible = true
-        this.iconMode = 'ERROR'
-        this.body = errorResponse['error']['message']
-      })
-    } else {
-      this.visible = true
-      this.iconMode = 'WARN'
-      this.body = 'Warning invalid input!'
-    }
+    if (this.auth.user())
+      void this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
   }
 
-  protected setCloseEvent() : void {
-    this.visible = false;
+  protected invalid(
+    name: 'username' | 'email' | 'password' | 'confirmation',
+  ): boolean {
+    const control = this.form.controls[name];
+    return (
+      control.touched &&
+      (control.invalid ||
+        (name === 'confirmation' && this.form.hasError('mismatch')))
+    );
   }
 
-  protected setOkEvent()  : void {
-    this.visible = false;
+  protected signInThenLogin(): void {
+    if (this.submitting) return;
+    this.form.markAllAsTouched();
+    if (this.form.invalid) return;
+    this.submitting = true;
+    this.error = '';
+    const { username, email, password } = this.form.getRawValue();
+    this.auth
+      .register(username, email, password)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => (this.submitting = false)),
+      )
+      .subscribe({
+        next: (user) => {
+          this.form.reset();
+          if (user)
+            void this.router.navigateByUrl(this.returnUrl, {
+              replaceUrl: true,
+            });
+          else this.registered = true;
+        },
+        error: (error) => (this.error = this.auth.errorMessage(error, true)),
+      });
   }
-
 }

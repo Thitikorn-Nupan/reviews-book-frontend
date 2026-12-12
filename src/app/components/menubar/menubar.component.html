@@ -13,8 +13,12 @@
         type="button"
         class="theme-toggle"
         (click)="theme.toggle()"
-        [attr.aria-label]="theme.dark() ? 'เปลี่ยนเป็นโหมดปกติ' : 'เปลี่ยนเป็นโหมดมืด'"
-        [attr.title]="theme.dark() ? 'เปลี่ยนเป็นโหมดปกติ' : 'เปลี่ยนเป็นโหมดมืด'"
+        [attr.aria-label]="
+          theme.dark() ? 'เปลี่ยนเป็นโหมดปกติ' : 'เปลี่ยนเป็นโหมดมืด'
+        "
+        [attr.title]="
+          theme.dark() ? 'เปลี่ยนเป็นโหมดปกติ' : 'เปลี่ยนเป็นโหมดมืด'
+        "
       >
         <svg
           *ngIf="!theme.dark()"
@@ -63,7 +67,7 @@
         aria-controls="main-navigation"
         [attr.aria-label]="enableDropdown ? 'ปิดเมนู' : 'เปิดเมนู'"
       >
-        <span aria-hidden="true">{{ enableDropdown ? "✕" : "☰" }}</span>
+        <span aria-hidden="true">{{ enableDropdown ? '✕' : '☰' }}</span>
       </button>
     </div>
     <div
@@ -78,6 +82,33 @@
         [routerLinkActiveOptions]="{ exact: true }"
         >ชั้นหนังสือ</a
       >
+      <a
+        *ngIf="auth.user()"
+        class="library-link"
+        routerLink="/history-review"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        >ประวัติรีวิว</a
+      >
+      <ng-container *ngIf="auth.user()?.role?.type === 'admin'">
+        <a
+          class="library-link"
+          routerLink="/manage-reviews"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >จัดการรีวิว</a
+        >
+        <a
+          class="library-link"
+          routerLink="/manage-books"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          >จัดการหนังสือ</a
+        >
+        <button type="button" class="library-link" (click)="createBook()">
+          เพิ่มหนังสือ
+        </button>
+      </ng-container>
       <menubar-categories
         (categorySelected)="enableDropdown = false"
       ></menubar-categories>

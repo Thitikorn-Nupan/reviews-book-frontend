@@ -1,0 +1,131 @@
+<aside class="stats-strip" aria-label="สถิติการเข้าชมเว็บไซต์">
+  <div class="stats-inner">
+    <span class="community"
+      ><span class="reader-icon" aria-hidden="true">↗</span
+      ><span class="community-label"
+        >พื้นที่เล็ก ๆ ที่เติบโตไปด้วยกัน</span
+      ></span
+    >
+    <div class="stats-main">
+      <span class="visitor-count"
+        ><span>ผู้เข้าชมสะสม</span
+        ><strong>{{
+          analytics.summary()
+            ? (analytics.summary()!.uniqueVisitors | number)
+            : '—'
+        }}</strong></span
+      >
+      <span class="today-count"
+        >วันนี้
+        <strong>{{
+          analytics.summary()
+            ? (analytics.summary()!.today.uniqueVisitors | number)
+            : '—'
+        }}</strong></span
+      >
+      <button
+        class="stats-toggle"
+        type="button"
+        (click)="open = !open"
+        [attr.aria-expanded]="open"
+        aria-controls="visitor-stats-details"
+        [attr.aria-label]="open ? 'ปิดรายละเอียดสถิติ' : 'ดูรายละเอียดสถิติ'"
+      >
+        <span class="details-label">สถิติการเข้าชม</span
+        ><svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          aria-hidden="true"
+          [class.expanded]="open"
+        >
+          <path
+            d="m6 9 6 6 6-6"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </div>
+    <section
+      *ngIf="open"
+      id="visitor-stats-details"
+      class="stats-details"
+      aria-label="รายละเอียดสถิติการเข้าชม"
+    >
+      <div class="details-heading">
+        <div>
+          <span class="eyebrow">OUR READING COMMUNITY</span>
+          <h2>ทุกการมาเยือนมีความหมาย</h2>
+        </div>
+        <span class="details-icon" aria-hidden="true">↗</span>
+      </div>
+      <div class="stats-grid">
+        <div class="main-metric">
+          <span>ผู้เข้าชมสะสม</span
+          ><strong>{{
+            analytics.summary()
+              ? (analytics.summary()!.uniqueVisitors | number)
+              : '—'
+          }}</strong
+          ><small>เบราว์เซอร์ที่เข้าชมโดยประมาณ</small>
+        </div>
+        <div>
+          <span>เปิดชมหน้าเว็บ</span
+          ><strong>{{
+            analytics.summary()
+              ? (analytics.summary()!.totalPageviews | number)
+              : '—'
+          }}</strong
+          ><small>Pageviews สะสม</small>
+        </div>
+        <div>
+          <span>ครั้งการเข้าชม</span
+          ><strong>{{
+            analytics.summary()
+              ? (analytics.summary()!.totalSessions | number)
+              : '—'
+          }}</strong
+          ><small>Sessions สะสม</small>
+        </div>
+      </div>
+      <div class="today-summary">
+        <span class="day-dot" aria-hidden="true"></span
+        ><span
+          >วันนี้มีผู้เข้าชม
+          <strong>{{
+            analytics.summary()
+              ? (analytics.summary()!.today.uniqueVisitors | number)
+              : '—'
+          }}</strong>
+          เบราว์เซอร์</span
+        ><span class="timezone">เวลาไทย</span>
+      </div>
+      <p class="metric-note">
+        นับจากรหัสสุ่มของเบราว์เซอร์ การเข้าชมครั้งใหม่เริ่มหลังไม่มีการใช้งาน
+        30 นาที
+      </p>
+      <p class="baseline-note" *ngIf="analytics.summary()">
+        ยอดสะสมรวมยอดเริ่มต้น
+        {{ analytics.summary()!.baseline.uniqueVisitors | number }} ผู้เข้าชม
+      </p>
+      <p class="update-note" *ngIf="analytics.unavailable()">
+        {{
+          analytics.summary()
+            ? 'แสดงยอดล่าสุดที่โหลดสำเร็จ'
+            : 'ยังโหลดสถิติไม่ได้ ระบบจะลองอีกครั้งอัตโนมัติ'
+        }}
+      </p>
+      <p
+        class="update-note"
+        *ngIf="!analytics.unavailable() && analytics.summary()"
+      >
+        อัปเดต {{ analytics.summary()!.updatedAt | date: 'HH:mm' : '+0700' }} น.
+        · อัปเดตอัตโนมัติ
+      </p>
+    </section>
+  </div>
+</aside>

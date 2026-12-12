@@ -1,0 +1,36 @@
+<dialog
+  #dialog
+  aria-labelledby="confirmation-title"
+  aria-describedby="confirmation-detail"
+  (cancel)="$event.preventDefault(); confirm.close(false)"
+>
+  <section *ngIf="confirm.current() as options">
+    <span
+      class="dialog-icon"
+      [class.danger]="options.danger"
+      aria-hidden="true"
+      >{{ options.danger ? '!' : '↗' }}</span
+    >
+    <span class="eyebrow">กรุณาตรวจสอบก่อนยืนยัน</span>
+    <h2 id="confirmation-title">{{ options.title }}</h2>
+    <p id="confirmation-detail">{{ options.detail }}</p>
+    <div class="dialog-actions">
+      <button
+        #cancelButton
+        type="button"
+        class="cancel-button"
+        (click)="confirm.close(false)"
+      >
+        ยกเลิก
+      </button>
+      <button
+        type="button"
+        class="confirm-button"
+        [class.danger]="options.danger"
+        (click)="confirm.close(true)"
+      >
+        {{ options.label || 'ยืนยัน' }}
+      </button>
+    </div>
+  </section>
+</dialog>

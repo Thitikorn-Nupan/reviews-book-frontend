@@ -1,96 +1,249 @@
-<ng-container *ngIf="formGroup">
-  <form
-    [formGroup]="formGroup"
-    (ngSubmit)="onSubmit()"
-    class="bg-gray-900 p-4 mt-3 rounded-2xl" style="width:500px;  margin: 150px auto 10px;">
-    <h1 style="font-size: 40px" class="font-extrabold leading-none tracking-tight text-white md:text-5xl lg:text-6xl dark:text-white text-center mt-2">New Book</h1>
-    <div class="mb-5">
-      <label for="title" class="block mb-2 text-sm font-medium dark:text-white text-white">Title
-        <label *ngIf="formGroup.get('title')?.hasError('required') && formGroup.get('title')?.touched" class="text-red-800">
-          *
-        </label>
-      </label>
-      <input
-        [formControlName]="'title'"
-        type="text"
-        id="title"
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-        placeholder="title" required />
+<section class="embedded-editor" aria-labelledby="book-editor-heading">
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">{{
+        editing ? 'EDIT THIS CHAPTER' : 'A NEW CHAPTER ON OUR SHELF'
+      }}</span>
+      <h2 id="book-editor-heading" tabindex="-1">
+        {{ editing ? 'แก้ไขรายละเอียดหนังสือ' : 'เพิ่มหนังสือใหม่' }}
+      </h2>
+      <p>
+        {{
+          editing
+            ? 'ปรับรายละเอียดและภาพปก โดยรีวิวเดิมยังอยู่กับหนังสือเล่มนี้'
+            : 'กรอกรายละเอียด แล้วบันทึกเพิ่มลงรายการด้านล่างได้ทันที'
+        }}
+      </p>
     </div>
-    <div class="mb-5 rounded-t-lg  ">
-      <label for="title" class="block mb-2 text-sm font-medium text-white dark:text-white">Description
-        <label *ngIf="formGroup.get('description')?.hasError('required') && formGroup.get('description')?.touched" class="text-red-800">
-          *
-        </label>
-      </label>
-      <textarea
-        [formControlName]="'description'"
-        id="description"
-        rows="4"
-        class="w-full  pl-3 pt-3  rounded-xl px-0 text-sm text-gray-900 bg-white border-0 dark:bg-gray-700 focus:ring-0 dark:text-white dark:placeholder-gray-400"
-        placeholder="description" required></textarea>
-    </div>
-    <div class="mb-5">
-      <label for="price" class="block mb-2 text-sm font-medium text-white dark:text-white">Price
-        <label *ngIf="formGroup.get('price')?.hasError('required') && formGroup.get('price')?.touched" class="text-red-800">
-          *
-        </label>
-      </label>
-      <input
-        [formControlName]="'price'"
-        step="any"
-        type="number"
-        name="price"
-        id="price"
-        class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500"
-        placeholder="0.0" required />
-    </div>
-    <div class="mb-5">
-      <label class="block mb-2 text-sm font-medium text-white dark:text-white" for="user_avatar">Upload book
-        <label *ngIf="formGroup.get('file')?.hasError('required') && formGroup.get('file')?.touched" class="text-red-800">
-          *
-        </label>
-      </label>
-      <input
-             [formControlName]="'file'"
-             class="block w-full text-xl text-gray-900 border border-gray-300 rounded-xl cursor-pointer bg-gray-50 dark:text-gray-400 focus:outline-none dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400"
-             aria-describedby="user_avatar_help"
-             (change)="uploadFileFromInputToAttribute($event)"
-             id="user_avatar"
-             name="image"
-             type="file"/>
-    </div>
-    <fieldset>
-      <label  class="block mb-2 text-sm font-medium text-white dark:text-white">Category</label>
-      <ng-container *ngFor="let bookType of bookTypes" >
-        <div class="flex items-center mb-4">
-          <input
-            [formControlName]="'type'"
-            [value]="bookType.btid"
-            style="cursor: pointer"
-            id="country-option-1"
-            type="radio"
-            class="w-4 h-4 border-gray-300 focus:ring-2 focus:ring-blue-300 dark:focus:ring-blue-600 dark:focus:bg-blue-600 dark:bg-gray-700 dark:border-gray-600" >
-          <label for="country-option-1" class="block ms-2  text-sm font-medium text-white dark:text-gray-300">
-            {{bookType.type}}
-          </label>
-        </div>
-      </ng-container>
-    </fieldset>
     <button
-      type="submit"
-      class="mt-4 text-white bg-gray-800 hover:bg-gray-900 focus:outline-none focus:ring-4 focus:ring-gray-300 font-medium rounded-lg text-sm px-5 py-2.5 me-2 mb-2 dark:bg-gray-800 dark:hover:bg-gray-700 dark:focus:ring-gray-700 dark:border-gray-700">
-      Create
+      type="button"
+      class="secondary-button"
+      (click)="requestClose()"
+      [disabled]="pending"
+    >
+      ปิดฟอร์ม <span aria-hidden="true">×</span>
     </button>
+  </header>
+  <div *ngIf="loading" class="state-panel" role="status">
+    <span class="spinner" aria-hidden="true"></span>
+    <h2>กำลังเตรียมรายละเอียดหนังสือ…</h2>
+  </div>
+  <div
+    *ngIf="!loading && loadError"
+    class="collection-panel state-panel"
+    role="alert"
+  >
+    <span class="state-symbol" aria-hidden="true">!</span>
+    <h2>เปิดฟอร์มไม่สำเร็จ</h2>
+    <p>{{ loadError }}</p>
+    <button type="button" class="secondary-button" (click)="load()">
+      ลองอีกครั้ง</button
+    ><button type="button" class="text-link" (click)="requestClose()">
+      ปิดฟอร์ม
+    </button>
+  </div>
+  <form
+    *ngIf="!loading && !loadError"
+    class="book-editor"
+    [formGroup]="form"
+    (ngSubmit)="save()"
+    [attr.aria-busy]="saving"
+    novalidate
+  >
+    <fieldset [disabled]="pending" class="editor-grid">
+      <section class="cover-panel" aria-labelledby="cover-heading">
+        <span class="step-label">01 / ภาพแรกที่นักอ่านมองเห็น</span>
+        <h2 id="cover-heading">ภาพปกหนังสือ</h2>
+        <p class="section-description">เลือกภาพที่เล่าเรื่องราวของเล่มนี้</p>
+        <div class="cover-preview">
+          <img
+            [src]="previewUrl"
+            [alt]="
+              form.controls.title.value
+                ? 'ภาพปก ' + form.controls.title.value
+                : 'ตัวอย่างภาพปกหนังสือ'
+            "
+            (error)="imageError($event)"
+          /><span *ngIf="file" class="new-cover-badge">ภาพปกใหม่</span>
+        </div>
+        <label for="book-cover-file" class="upload-label"
+          >＋
+          {{ file || book?.cover || book?.image ? 'เปลี่ยนภาพปก' : 'เลือกภาพปก'
+          }}<input
+            #coverInput
+            id="book-cover-file"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif"
+            (change)="chooseFile($event)"
+        /></label>
+        <p class="cover-file-name" *ngIf="file">{{ file.name }}</p>
+        <p class="field-hint">
+          JPG, PNG, WebP หรือ GIF · ไม่เกิน 5 MB<br />ไม่เลือกภาพได้
+          ระบบจะใช้ภาพปกเริ่มต้น
+        </p>
+        <div class="cover-actions">
+          <button
+            *ngIf="
+              file || (!removeExistingImage && (book?.cover || book?.image))
+            "
+            type="button"
+            class="text-link"
+            (click)="clearImage()"
+          >
+            ใช้ภาพปกเริ่มต้น</button
+          ><button
+            *ngIf="book && removeExistingImage && (book.cover || book.image)"
+            type="button"
+            class="text-link"
+            (click)="restoreImage()"
+          >
+            ใช้ภาพปกเดิม
+          </button>
+        </div>
+      </section>
+      <section class="details-panel" aria-labelledby="details-heading">
+        <span class="step-label">02 / ข้อมูลสำหรับนักอ่าน</span>
+        <h2 id="details-heading">รายละเอียดหนังสือ</h2>
+        <p class="section-description">
+          ช่องที่มี <span class="required">*</span> จำเป็นต้องกรอก
+        </p>
+        <div class="field">
+          <label for="book-title"
+            >ชื่อหนังสือ <span class="required">*</span></label
+          ><input
+            id="book-title"
+            formControlName="title"
+            maxlength="255"
+            placeholder="ชื่อหนังสือที่จะแสดงบนชั้น"
+            aria-describedby="book-title-error"
+            [attr.aria-invalid]="
+              form.controls.title.touched && form.controls.title.invalid
+            "
+          />
+          <p
+            id="book-title-error"
+            class="field-error"
+            *ngIf="form.controls.title.touched && form.controls.title.invalid"
+          >
+            กรุณากรอกชื่อหนังสือ 1–255 ตัวอักษร
+          </p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="book-category"
+              >หมวดหนังสือ <span class="required">*</span></label
+            ><rb-styled-select id="book-category" label="หมวดหนังสือ" [options]="categoryOptions" formControlName="bookType" [invalid]="form.controls.bookType.touched && form.controls.bookType.invalid" describedBy="book-category-error"></rb-styled-select>
+            <p
+              id="book-category-error"
+              class="field-error"
+              *ngIf="
+                form.controls.bookType.touched && form.controls.bookType.invalid
+              "
+            >
+              กรุณาเลือกหมวดหนังสือ
+            </p>
+            <p class="field-error" *ngIf="!categories.length">
+              ยังไม่มีหมวดหนังสือ กรุณาเพิ่มหมวดในระบบผู้ดูแลก่อน
+            </p>
+          </div>
+          <div class="field">
+            <label for="book-price"
+              >ราคา (บาท) <span class="required">*</span></label
+            >
+            <div class="price-input">
+              <span aria-hidden="true">฿</span
+              ><input
+                id="book-price"
+                type="number"
+                formControlName="price"
+                min="0"
+                max="9999.99"
+                step="0.01"
+                placeholder="0.00"
+                aria-describedby="book-price-error"
+                [attr.aria-invalid]="
+                  form.controls.price.touched && form.controls.price.invalid
+                "
+              />
+            </div>
+            <p
+              id="book-price-error"
+              class="field-error"
+              *ngIf="form.controls.price.touched && form.controls.price.invalid"
+            >
+              ระบุราคา 0–9,999.99 บาท ทศนิยมไม่เกิน 2 ตำแหน่ง
+            </p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="book-description"
+            >เกี่ยวกับหนังสือเล่มนี้
+            <span class="optional">ไม่บังคับ</span></label
+          ><textarea
+            id="book-description"
+            formControlName="description"
+            maxlength="500"
+            rows="7"
+            placeholder="เรื่องย่อ จุดเด่น หรือเหตุผลที่อยากให้นักอ่านหยิบเล่มนี้…"
+            [attr.aria-invalid]="
+              form.controls.description.touched &&
+              form.controls.description.invalid
+            "
+            aria-describedby="description-help"
+          ></textarea>
+          <div id="description-help" class="description-help">
+            <span>แนะนำหนังสือโดยไม่เปิดเผยเนื้อหาสำคัญ</span
+            ><span>{{ form.controls.description.value.length }} / 500</span>
+          </div>
+        </div>
+        <div class="editor-note">
+          <span aria-hidden="true">✦</span>
+          <p>
+            ข้อมูลจะเผยแพร่บนชั้นหนังสือทันทีหลังยืนยันและบันทึก
+            คุณสามารถกลับมาแก้ไขได้เสมอ
+          </p>
+        </div>
+      </section>
+    </fieldset>
+    <div class="editor-footer">
+      <div>
+        <p *ngIf="mutationError" class="field-error" role="alert">
+          {{ mutationError }}
+        </p>
+        <p class="field-hint">
+          {{
+            saving
+              ? file
+                ? 'กำลังอัปโหลดภาพและบันทึกข้อมูล กรุณารอสักครู่'
+                : 'กำลังบันทึกข้อมูล กรุณารอสักครู่'
+              : 'ตรวจสอบรายละเอียดให้ครบ แล้วค่อยยืนยันบันทึก'
+          }}
+        </p>
+      </div>
+      <div class="form-actions">
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="requestClose()"
+          [disabled]="pending"
+        >
+          ยกเลิก</button
+        ><button
+          type="submit"
+          class="primary-button"
+          [disabled]="pending || !categories.length"
+        >
+          <span class="spinner" *ngIf="saving" aria-hidden="true"></span
+          >{{
+            saving
+              ? 'กำลังบันทึก…'
+              : editing
+                ? 'บันทึกการแก้ไข'
+                : 'เพิ่มหนังสือ'
+          }}<span *ngIf="!saving" aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </div>
   </form>
-</ng-container>
-
-<pop-up
-  [visible]="visible"
-  [iconMode]="iconMode"
-  [body]="body"
-  (closeEvent)="setCloseEvent()"
-  (okEvent)="setOkEvent()">
-</pop-up>
-
+</section>
 

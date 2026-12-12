@@ -5,6 +5,7 @@ import { RouterModule } from '@angular/router';
 import { ReviewComponent } from './review.component';
 import { StyledSelectComponent } from '../styled-select/styled-select.component';
 import { BookLoadingComponent } from '../book-loading/book-loading.component';
+import { unsavedChangesGuard } from '../../services/access.guard';
 
 @NgModule({
   declarations: [ReviewComponent],
@@ -13,7 +14,7 @@ import { BookLoadingComponent } from '../book-loading/book-loading.component';
     ReactiveFormsModule,
     StyledSelectComponent,
     BookLoadingComponent,
-    RouterModule.forChild([{ path: '', component: ReviewComponent }]),
+    RouterModule.forChild([{ path: '', component: ReviewComponent, canDeactivate: [unsavedChangesGuard] }]),
   ],
 })
 export class ReviewModule {}

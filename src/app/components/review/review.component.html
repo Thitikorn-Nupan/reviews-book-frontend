@@ -246,9 +246,9 @@
           >
             <span aria-hidden="true">↗</span>
             <p>
-              เข้าสู่ระบบเพื่อเขียนรีวิว<br /><a routerLink="/login">เข้าสู่ระบบ</a
+              เข้าสู่ระบบเพื่อเขียนรีวิว<br /><a routerLink="/login" [queryParams]="{ returnUrl: router.url }">เข้าสู่ระบบ</a
               ><span aria-hidden="true"> · </span
-              ><a routerLink="/sign-in">สมัครสมาชิก</a>
+              ><a routerLink="/sign-in" [queryParams]="{ returnUrl: router.url }">สมัครสมาชิก</a>
             </p>
           </div>
           <p *ngIf="canReview" class="member-note">

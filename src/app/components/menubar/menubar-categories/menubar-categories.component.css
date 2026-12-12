@@ -31,7 +31,7 @@ rb-styled-select {
   outline: 2px solid var(--rb-focus);
   outline-offset: 2px;
 }
-@media (max-width: 1050px) {
+@media (max-width: 1280px) {
   rb-styled-select {
     width: 100%;
   }

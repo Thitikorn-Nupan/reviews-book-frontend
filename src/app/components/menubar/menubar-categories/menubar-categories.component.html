@@ -7,6 +7,7 @@
   ></rb-styled-select>
   <p *ngIf="loading" class="message" role="status">กำลังโหลดหมวดหนังสือ…</p>
   <div *ngIf="failed" class="message error" role="alert">
-    โหลดหมวดหมู่ไม่สำเร็จ <button type="button" (click)="load()">ลองอีกครั้ง</button>
+    โหลดหมวดหมู่ไม่สำเร็จ
+    <button type="button" (click)="load()">ลองอีกครั้ง</button>
   </div>
 </div>

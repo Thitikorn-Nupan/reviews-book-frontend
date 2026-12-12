@@ -5,6 +5,10 @@
   role="combobox"
   aria-haspopup="listbox"
   [class.is-open]="open"
+  [class.invalid]="invalid"
+  [disabled]="isDisabled || !options.length"
+  [attr.aria-invalid]="invalid"
+  [attr.aria-describedby]="describedBy || null"
   [attr.aria-label]="label"
   [attr.aria-expanded]="open"
   [attr.aria-controls]="id"
@@ -52,14 +56,14 @@
       [attr.aria-selected]="option.value === value"
       [class.selected]="option.value === value"
       [class.highlighted]="index === active"
+      [disabled]="option.disabled"
       (pointermove)="active = index"
       (click)="choose(option)"
     >
-      <span>{{ option.label }}</span><span
-        class="option-check"
-        aria-hidden="true"
-        >{{ option.value === value ? "✓" : "" }}</span
-      >
+      <span>{{ option.label }}</span
+      ><span class="option-check" aria-hidden="true">{{
+        option.value === value ? '✓' : ''
+      }}</span>
     </button>
   </div>
 </div>

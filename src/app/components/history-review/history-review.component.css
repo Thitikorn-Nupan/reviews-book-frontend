@@ -1,8 +1,172 @@
-button {
-  transition: .3s ;
-
+.journal-entry {
+  border-top: 1px solid var(--rb-border);
+  padding: 27px 0;
 }
-button:hover{
-  transition:ease-in-out .1s;
-  font-size: 15px;
+.entry-book {
+  display: flex;
+  align-items: flex-start;
+  gap: 22px;
+}
+.cover-link {
+  flex-shrink: 0;
+  width: 72px;
+}
+.cover-link img {
+  width: 72px;
+  height: 104px;
+  object-fit: cover;
+  border-radius: 4px;
+  box-shadow: 0 3px 10px var(--rb-shadow);
+}
+.entry-content {
+  flex: 1;
+  min-width: 0;
+}
+.entry-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.category {
+  font-size: 10px;
+  letter-spacing: 0.7px;
+  color: var(--rb-soft-fg);
+}
+.rating {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 16px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.rating > span {
+  color: var(--rb-gold);
+}
+.rating small {
+  font-size: 11px;
+  color: var(--rb-dim);
+  font-weight: 400;
+}
+.entry-content h3 {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.6;
+  margin: 5px 0;
+  overflow-wrap: anywhere;
+}
+.entry-content h3 a:hover {
+  color: var(--rb-gold);
+}
+.entry-date {
+  font-size: 11px;
+  color: var(--rb-dim);
+  line-height: 1.8;
+}
+.review-comment {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.9;
+  margin-top: 17px;
+}
+.entry-actions {
+  display: flex;
+  gap: 18px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.text-button {
+  font-size: 12px;
+  padding: 7px 0;
+  color: var(--rb-soft-fg);
+}
+.text-button > span {
+  margin-left: 5px;
+}
+.danger-text {
+  color: var(--rb-error);
+}
+.text-button:hover {
+  text-decoration: underline;
+}
+.review-editor {
+  margin: 22px 0 0 94px;
+  padding: 23px;
+  border: 1px solid var(--rb-border);
+  background: var(--rb-bg);
+  border-radius: 10px;
+}
+.review-editor label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 9px;
+}
+.rating-field {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.rating-field label {
+  margin: 0;
+}
+.rating-field input {
+  width: 90px;
+}
+.rating-field > span {
+  font-size: 12px;
+  color: var(--rb-dim);
+}
+.review-editor textarea {
+  margin-top: 6px;
+}
+.editing-note {
+  padding: 12px 16px;
+  background: var(--rb-inset);
+  border-radius: 7px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--rb-dim);
+  margin-bottom: 18px;
+}
+.is-editing {
+  border-top-color: var(--rb-focus);
+}
+@media (max-width: 650px) {
+  .entry-book {
+    gap: 14px;
+  }
+  .entry-content h3 {
+    font-size: 16px;
+  }
+  .cover-link,
+  .cover-link img {
+    width: 58px;
+  }
+  .cover-link img {
+    height: 84px;
+  }
+  .entry-meta {
+    gap: 7px;
+  }
+  .rating {
+    font-size: 14px;
+  }
+  .review-editor {
+    margin-left: 0;
+    padding: 18px;
+  }
+  .entry-actions {
+    justify-content: flex-start;
+    margin-left: 72px;
+  }
+  .journal-entry {
+    padding: 22px 0;
+  }
+  .entry-date span {
+    display: block;
+  }
 }

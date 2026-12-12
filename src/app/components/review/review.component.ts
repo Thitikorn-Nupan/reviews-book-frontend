@@ -8,12 +8,17 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormControl, FormGroup, Validators } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { AlertService } from '../../services/alert.service';
+import { ConfirmService } from '../../services/confirm.service';
+import { apiErrorMessage } from '../../services/api-feedback';
+import { createReviewForm } from '../../services/review-form';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { UserRegisterService } from '../../services/user-register.service';
 import {
   BehaviorSubject,
+  EMPTY,
   Subject,
   catchError,
   combineLatest,
@@ -39,6 +44,11 @@ registerLocaleData(thai);
 })
 export class ReviewComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
+  protected readonly auth = inject(UserRegisterService);
+  private readonly alerts = inject(AlertService);
+  private readonly confirm = inject(ConfirmService);
+  protected readonly router = inject(Router);
+  private readonly member$ = toObservable(this.auth.user);
   private readonly reload$ = new Subject<void>();
   private readonly cancelSubmission$ = new Subject<void>();
   private readonly reviewQuery$ = new BehaviorSubject<{
@@ -70,29 +80,13 @@ export class ReviewComponent implements OnInit {
   protected submitting = false;
   protected submitError = '';
   protected success = '';
-  private token = '';
-  protected readonly form = new FormGroup({
-    comment: new FormControl('', {
-      nonNullable: true,
-      validators: [
-        Validators.required,
-        Validators.maxLength(10000),
-        (control) => (control.value.trim() ? null : { blank: true }),
-      ],
-    }),
-    rating: new FormControl<number | null>(null, [
-      Validators.required,
-      Validators.min(0),
-      Validators.max(5),
-      (control) =>
-        control.value === null ||
-        Math.abs(
-          Number(control.value) * 10 - Math.round(Number(control.value) * 10),
-        ) < 1e-8
-          ? null
-          : { precision: true },
-    ]),
-  });
+  protected readonly form = createReviewForm();
+  isSaving(): boolean {
+    return this.submitting;
+  }
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty;
+  }
 
   constructor(
     private readonly route: ActivatedRoute,
@@ -101,7 +95,11 @@ export class ReviewComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.checkSession();
+    this.member$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((user) => {
+      this.member = user?.username || '';
+      this.canReview = !!user;
+      if (!user) this.cancelSubmission$.next();
+    });
     this.reviewQuery$
       .pipe(
         switchMap((query) => {
@@ -111,6 +109,10 @@ export class ReviewComponent implements OnInit {
           return this.service.getReviews(query.id, query.page, query.sort).pipe(
             catchError(() => {
               this.reviewsError = 'โหลดรีวิวไม่สำเร็จ กรุณาลองอีกครั้ง';
+              this.alerts.error(
+                'โหลดรีวิวไม่สำเร็จ',
+                'กรุณาลองโหลดรายการอีกครั้ง',
+              );
               return of(null);
             }),
           );
@@ -153,6 +155,12 @@ export class ReviewComponent implements OnInit {
                 this.bookError = this.notFound
                   ? 'ไม่พบหนังสือเล่มนี้'
                   : 'โหลดรายละเอียดหนังสือไม่สำเร็จ';
+                this.alerts.error(
+                  this.bookError,
+                  this.notFound
+                    ? 'ลองเลือกหนังสือเล่มอื่นจากชั้นหนังสือ'
+                    : 'กรุณาลองอีกครั้ง',
+                );
                 return of(null);
               }),
             ),
@@ -167,24 +175,16 @@ export class ReviewComponent implements OnInit {
   }
 
   protected checkSession(): void {
-    try {
-      const stored = JSON.parse(
-        sessionStorage.getItem('jwtResponse') || 'null',
-      );
-      this.token = stored?.token || stored?.jwt || '';
-    } catch {
-      this.token = '';
-    }
-    if (!this.token) return;
     this.checkingSession = true;
     this.sessionError = false;
-    this.service
-      .getMember(this.token)
+    this.auth
+      .restore()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (member) => {
-          this.member = member.username;
-          this.canReview = true;
+          this.member = member?.username || '';
+          this.canReview = !!member;
+          this.sessionError = !member && !!this.auth.notice();
           this.checkingSession = false;
         },
         error: (error: HttpErrorResponse) => {
@@ -243,19 +243,36 @@ export class ReviewComponent implements OnInit {
   protected onSubmit(): void {
     if (this.submitting || !this.book || !this.canReview) return;
     this.form.markAllAsTouched();
-    if (this.form.invalid) return;
+    if (this.form.invalid) {
+      this.alerts.warning(
+        'ตรวจสอบรีวิวอีกครั้ง',
+        'กรุณาระบุคะแนนและข้อความรีวิวให้ถูกต้อง',
+      );
+      return;
+    }
     const bookId = this.book.documentId;
+    const comment = this.form.controls.comment.value.trim();
+    const rating = this.form.controls.rating.value!;
     this.submitting = true;
     this.submitError = '';
     this.success = '';
-    this.service
-      .createReview(
-        bookId,
-        this.form.controls.comment.value.trim(),
-        this.form.controls.rating.value!,
-        this.token,
-      )
+    this.confirm
+      .ask({
+        title: 'แบ่งปันรีวิวของคุณ?',
+        detail: `หนังสือ: ${this.book.title}\nคะแนน: ${rating} / 5\nรีวิวของคุณจะเผยแพร่ให้นักอ่านคนอื่นเห็น และแก้ไขภายหลังได้ในประวัติรีวิว`,
+        label: 'ยืนยันเผยแพร่รีวิว',
+      })
       .pipe(
+        switchMap((confirmed) =>
+          confirmed
+            ? this.service.createReview(
+                bookId,
+                comment,
+                rating,
+                this.auth.token,
+              )
+            : EMPTY,
+        ),
         takeUntil(this.cancelSubmission$),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => (this.submitting = false)),
@@ -264,6 +281,10 @@ export class ReviewComponent implements OnInit {
         next: () => {
           this.form.reset();
           this.success = 'บันทึกรีวิวแล้ว ขอบคุณที่แบ่งปันมุมมองของคุณ';
+          this.alerts.success(
+            'เผยแพร่รีวิวแล้ว',
+            'ขอบคุณที่แบ่งปันมุมมอง แก้ไขหรือลบได้ในประวัติรีวิวของฉัน',
+          );
           this.reviewSort = 'reviewedAt:desc';
           this.loadReviews();
           this.catalog
@@ -274,17 +295,25 @@ export class ReviewComponent implements OnInit {
             )
             .subscribe({
               next: (book) => (this.book = book),
-              error: () =>
-                (this.success =
-                  'บันทึกรีวิวแล้ว แต่ยังอัปเดตคะแนนรวมไม่ได้ กรุณาโหลดหน้าใหม่'),
+              error: () => {
+                this.success =
+                  'บันทึกรีวิวแล้ว แต่ยังอัปเดตคะแนนรวมไม่ได้ กรุณาโหลดหน้าใหม่';
+                this.alerts.warning(
+                  'บันทึกรีวิวแล้ว',
+                  'ยังโหลดคะแนนรวมไม่ได้ กรุณาโหลดหน้าใหม่โดยไม่ต้องส่งรีวิวซ้ำ',
+                );
+              },
             });
         },
         error: (error: HttpErrorResponse) => {
           if (error.status === 401 || error.status === 403) {
             this.canReview = false;
-            this.submitError = 'เซสชันหมดอายุหรือไม่มีสิทธิ์เขียนรีวิว กรุณาเข้าสู่ระบบอีกครั้ง';
+            this.submitError =
+              'เซสชันหมดอายุหรือไม่มีสิทธิ์เขียนรีวิว กรุณาเข้าสู่ระบบอีกครั้ง';
           } else
-            this.submitError = 'บันทึกรีวิวไม่สำเร็จ ข้อความของคุณยังอยู่ กรุณาลองอีกครั้ง';
+            this.submitError =
+              'บันทึกรีวิวไม่สำเร็จ ข้อความของคุณยังอยู่ กรุณาลองอีกครั้ง';
+          this.alerts.error('บันทึกรีวิวไม่สำเร็จ', apiErrorMessage(error));
         },
       });
   }

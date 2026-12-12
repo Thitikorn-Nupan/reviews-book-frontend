@@ -1,37 +1,75 @@
-import {Component, OnInit} from '@angular/core';
-import {UsefulFunctionService} from "../../services/useful-function-service";
-import {JwtResponse} from "../../entities/register/jwt-response";
-import * as jwt_decode from "jwt-decode";
-import {User} from "../../entities/user";
-import {WebStorageService} from "../../services/web-storage.service";
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  HostListener,
+  ViewChild,
+  computed,
+  inject,
+} from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { filter } from 'rxjs';
+import { UserRegisterService } from '../../services/user-register.service';
+import { WebStorageService } from '../../services/web-storage.service';
+import { AlertService } from '../../services/alert.service';
 
-
-// ***** Clear
 @Component({
   selector: 'rb-login-status',
   templateUrl: './login-status.component.html',
-  styleUrl: './login-status.component.css'
+  styleUrl: './login-status.component.css',
 })
-export class LoginStatusComponent implements OnInit {
-
-  protected readonly FunctionsService = UsefulFunctionService;
-  protected readonly Number = Number;
-  protected declare user : User | null
-  protected declare jwtResponse: JwtResponse;
-  protected declare tokenExpiry : number | null;
-  protected enableCard: boolean = true;
-
-  constructor(private readonly webStorageService: WebStorageService) {
+export class LoginStatusComponent {
+  protected readonly auth = inject(UserRegisterService);
+  protected readonly alerts = inject(AlertService);
+  private readonly router = inject(Router);
+  private readonly element = inject(ElementRef<HTMLElement>);
+  private readonly storage = inject(WebStorageService);
+  private readonly destroyRef = inject(DestroyRef);
+  @ViewChild('accountToggle') private toggle?: ElementRef<HTMLButtonElement>;
+  protected open = false;
+  protected readonly initial = computed(() =>
+    Array.from(this.auth.user()?.username || '?')[0].toUpperCase(),
+  );
+  protected get expiry(): number {
+    return (this.storage.getTokenExpiry() ?? 0) * 1000;
   }
 
-  ngOnInit(): void {
-    this.user = this.webStorageService.getUserFormToken();
-    this.jwtResponse = this.webStorageService.getSession("jwtResponse");
-    this.tokenExpiry = this.webStorageService.getTokenExpiry()
-    if (this.jwtResponse === null) {
-      this.jwtResponse = new JwtResponse();
-      this.jwtResponse.token = ""
+  constructor() {
+    this.router.events
+      .pipe(
+        filter((event) => event instanceof NavigationEnd),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe(() => (this.open = false));
+  }
+  @HostListener('document:click', ['$event'])
+  outside(event: MouseEvent): void {
+    if (!this.element.nativeElement.contains(event.target as Node))
+      this.open = false;
+  }
+  @HostListener('document:keydown.escape')
+  escape(): void {
+    if (this.open) {
+      this.open = false;
+      this.toggle?.nativeElement.focus();
     }
   }
-
+  @HostListener('focusout', ['$event'])
+  focusOut(event: FocusEvent): void {
+    if (!this.element.nativeElement.contains(event.relatedTarget as Node))
+      this.open = false;
+  }
+  protected logout(): void {
+    if (this.auth.loggingOut()) return;
+    this.auth
+      .logout()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((success) => {
+        if (success) {
+          this.open = false;
+          void this.router.navigate(['/books']);
+        }
+      });
+  }
 }

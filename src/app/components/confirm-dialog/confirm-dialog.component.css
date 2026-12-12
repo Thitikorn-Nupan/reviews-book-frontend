@@ -1,0 +1,92 @@
+dialog {
+  margin: auto;
+  width: min(460px, calc(100vw - 32px));
+  max-height: calc(100dvh - 40px);
+  padding: 30px;
+  border: 1px solid var(--rb-border);
+  border-radius: 17px;
+  background: var(--rb-surface);
+  color: var(--rb-fg);
+  box-shadow: 0 24px 80px #0004;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #10191288;
+  backdrop-filter: blur(3px);
+}
+.dialog-icon {
+  display: grid;
+  place-items: center;
+  width: 45px;
+  height: 45px;
+  border-radius: 12px;
+  background: var(--rb-inset);
+  color: var(--rb-accent);
+  font-size: 26px;
+  margin-bottom: 22px;
+}
+.dialog-icon.danger {
+  color: var(--rb-error);
+}
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.8px;
+  color: var(--rb-dim);
+}
+h2 {
+  font-size: 23px;
+  line-height: 1.5;
+  font-weight: 650;
+  margin: 8px 0 12px;
+  overflow-wrap: anywhere;
+}
+p {
+  font-size: 13px;
+  line-height: 1.9;
+  color: var(--rb-dim);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.dialog-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 27px;
+  justify-content: flex-end;
+}
+button {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 10px 20px;
+  font-size: 13px;
+}
+.cancel-button {
+  border: 1px solid var(--rb-border);
+}
+.confirm-button {
+  background: var(--rb-accent);
+  color: var(--rb-on-accent);
+  font-weight: 600;
+}
+.confirm-button.danger {
+  background: var(--rb-error);
+  color: var(--rb-surface);
+}
+button:hover {
+  filter: brightness(0.95);
+}
+button:focus-visible {
+  outline: 2px solid var(--rb-focus);
+  outline-offset: 3px;
+}
+:host-context([data-theme='dark']) dialog {
+  color-scheme: dark;
+}
+@media (max-width: 480px) {
+  dialog {
+    padding: 25px;
+  }
+  .dialog-actions button {
+    flex: 1;
+    padding-inline: 12px;
+  }
+}

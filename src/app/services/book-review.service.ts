@@ -7,6 +7,7 @@ import {
 import { Observable, map, switchMap, throwError } from 'rxjs';
 import { CatalogBook, CatalogService, StrapiList } from './catalog.service';
 import { environment } from '../../environments/environment';
+import { timeout } from 'rxjs';
 
 export interface BookReview {
   id: number;
@@ -15,10 +16,58 @@ export interface BookReview {
   rating: number;
   reviewedAt: string;
   createdAt: string;
+  book?: CatalogBook | null;
+  author?: { id: number; documentId: string; username: string } | null;
 }
 
 @Injectable({ providedIn: 'root' })
 export class BookReviewService {
+  getHistory(
+    all: boolean,
+    page: number,
+    search: string,
+    sort: string,
+  ): Observable<StrapiList<BookReview>> {
+    const params: Record<string, string | number> = {
+      'populate[book][populate][0]': 'cover',
+      'populate[book][populate][1]': 'bookType',
+      'pagination[page]': page,
+      'pagination[pageSize]': 8,
+      'sort[0]': sort,
+      'sort[1]': 'documentId:asc',
+    };
+    if (search) {
+      params['filters[$or][0][book][title][$containsi]'] = search;
+      params['filters[$or][1][comment][$containsi]'] = search;
+    }
+    return this.http
+      .get<StrapiList<BookReview>>(
+        `${environment.baseUrl}/reviews${all ? '' : '/mine'}`,
+        { params },
+      )
+      .pipe(timeout(15000));
+  }
+  updateReview(
+    documentId: string,
+    data: { comment: string; rating: number },
+  ): Observable<BookReview> {
+    return this.http
+      .put<{ data: BookReview }>(
+        `${environment.baseUrl}/reviews/${encodeURIComponent(documentId)}`,
+        { data },
+      )
+      .pipe(
+        timeout(15000),
+        map((response) => response.data),
+      );
+  }
+  deleteReview(documentId: string): Observable<void> {
+    return this.http
+      .delete<void>(
+        `${environment.baseUrl}/reviews/${encodeURIComponent(documentId)}`,
+      )
+      .pipe(timeout(15000));
+  }
   constructor(
     private readonly http: HttpClient,
     private readonly catalog: CatalogService,
@@ -61,13 +110,6 @@ export class BookReviewService {
           'sort[1]': 'documentId:asc',
         },
       },
-    );
-  }
-
-  getMember(token: string): Observable<{ username: string }> {
-    return this.http.get<{ username: string }>(
-      `${environment.baseUrl}/users/me`,
-      { headers: this.headers(token) },
     );
   }
 

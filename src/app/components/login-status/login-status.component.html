@@ -1,44 +1,124 @@
-<ng-container *ngIf="jwtResponse.token !== '' && enableCard && user" >
-  <div
-    style="margin-left: 890px;justify-self: center;" >
-    <div style="z-index: 10"
-         class="w-full absolute max-h-40 max-w-sm bg-white border border-gray-200 rounded-lg shadow dark:bg-gray-800 dark:border-gray-700 mt-4 ml-6">
-      <button
-        (click)="enableCard = !enableCard"
-        type="button"
-        style="position: absolute; margin-left: 350px"
-        class="mb-5 ms-auto bg-blue-50 text-blue-500 rounded-lg focus:ring-2 focus:ring-blue-400 p-1.5 hover:bg-blue-200 inline-flex items-center justify-center h-8 w-8 dark:bg-gray-800 dark:text-blue-400 dark:hover:bg-gray-700"
-        data-dismiss-target="#alert-1" aria-label="Close">
-        <span class="sr-only">Close</span>
-        <svg class="w-3 h-3" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 14 14">
-          <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="m1 1 6 6m0 0 6 6M7 7l6-6M7 7l-6 6"/>
-        </svg>
-      </button>
-      <div class="flex flex-col items-center pb-10 mt-4">
-        <h5 class="mb-1 text-xl font-medium text-gray-900 dark:text-white">Welcome</h5>
-        <span class="text-sm text-gray-500 dark:text-gray-400 mt-2">Datetime Expired : {{ FunctionsService.convertUnixTimeToRealTime(Number(tokenExpiry)) }}</span>
-        <ul role="list" class=" divide-gray-200 dark:divide-gray-700 w-full">
-          <li class="ml-4 sm:py-4">
-            <div class="flex items-center">
-              <div class="flex-shrink-0">
-                <img class="w-8 h-8 rounded-full" [src]="'assets/icons/user.png'" >
-              </div>
-              <div class="flex-1 min-w-0 ms-4">
-                <p class="text-sm font-medium text-gray-900 truncate dark:text-white">
-                  Username : {{user.username }}
-                </p>
-                <p class="text-sm text-gray-500 truncate dark:text-gray-400">
-                  Authority : {{user.authorities }}
-                </p>
-              </div>
-              <div class="flex items-center text-white mr-4">
-                <div class="h-2.5 w-2.5 rounded-full bg-green-500 me-2"></div> Online
-              </div>
-            </div>
-          </li>
-        </ul>
-      </div>
+<div class="account" *ngIf="auth.user() as user">
+  <button
+    #accountToggle
+    type="button"
+    class="account-toggle"
+    (click)="open = !open"
+    [attr.aria-expanded]="open"
+    aria-controls="account-panel"
+    aria-label="เปิดหรือปิดเมนูบัญชี"
+  >
+    <span class="avatar" aria-hidden="true">{{ initial() }}</span>
+    <span class="account-summary"
+      ><strong>{{ user.username }}</strong
+      ><small
+        ><span class="online-dot" aria-hidden="true"></span
+        >เข้าสู่ระบบแล้ว</small
+      ></span
+    >
+    <svg
+      [class.rotated]="open"
+      width="14"
+      height="14"
+      viewBox="0 0 20 20"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="m5 7.5 5 5 5-5"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+    </svg>
+  </button>
+  <section
+    *ngIf="open"
+    id="account-panel"
+    class="account-panel"
+    aria-label="บัญชีของคุณ"
+  >
+    <div class="panel-heading">
+      <span>บัญชีของคุณ</span
+      ><span class="role-badge">{{
+        user.role?.type === 'admin' ? 'ผู้ดูแลระบบ' : 'สมาชิก'
+      }}</span>
     </div>
-  </div>
-</ng-container>
+    <strong class="username">{{ user.username }}</strong>
+    <p class="email">{{ user.email }}</p>
+    <div class="session-status">
+      <span class="online-dot" aria-hidden="true"></span
+      ><span
+        >เข้าสู่ระบบแล้ว<small *ngIf="expiry"
+          >หมดอายุ {{ expiry | date: 'd/M/yyyy · HH:mm' }}</small
+        ></span
+      >
+    </div>
+    <a routerLink="/books" class="panel-link"
+      ><span>ไปเลือกหนังสือเล่มถัดไป</span><span aria-hidden="true">↗</span></a
+    >
+    <a
+      routerLink="/history-review"
+      routerLinkActive="current"
+      class="panel-link"
+      ><span>ประวัติรีวิวของฉัน</span><span aria-hidden="true">↗</span></a
+    >
+    <ng-container *ngIf="user.role?.type === 'admin'">
+      <div class="panel-heading admin-heading">สำหรับผู้ดูแลระบบ</div>
+      <a
+        routerLink="/manage-reviews"
+        routerLinkActive="current"
+        class="panel-link"
+        ><span>จัดการรีวิวทั้งหมด</span><span aria-hidden="true">↗</span></a
+      >
+      <a
+        routerLink="/manage-books"
+        routerLinkActive="current"
+        class="panel-link"
+        ><span>จัดการหนังสือ</span><span aria-hidden="true">↗</span></a
+      >
+      <a
+        routerLink="/add-new-book"
+        routerLinkActive="current"
+        class="panel-link"
+        ><span>เพิ่มหนังสือใหม่</span><span aria-hidden="true">＋</span></a
+      >
+    </ng-container>
+    <p *ngIf="auth.notice()" class="account-error" role="alert">
+      {{ auth.notice() }}
+    </p>
+    <button
+      type="button"
+      class="sound-setting"
+      (click)="alerts.toggleSound()"
+      [attr.aria-pressed]="alerts.soundEnabled()"
+    >
+      <span>เสียงแจ้งเตือน</span
+      ><span>{{ alerts.soundEnabled() ? 'เปิด' : 'ปิด' }}</span>
+    </button>
+    <button
+      type="button"
+      class="logout-button"
+      (click)="logout()"
+      [disabled]="auth.loggingOut()"
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M10 17v3H4V4h6v3m4 1 4 4-4 4m-6-4h14"
+          stroke="currentColor"
+          stroke-width="1.6"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+      {{ auth.loggingOut() ? 'กำลังออกจากระบบ…' : 'ออกจากระบบ' }}
+    </button>
+  </section>
+</div>

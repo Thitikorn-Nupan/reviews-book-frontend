@@ -1,164 +1,295 @@
-import {Component, OnInit} from '@angular/core';
-import {Book} from "../../entities/book";
-import {BookType} from "../../entities/book-type";
-import {BookService} from "../../services/book.service";
-import {ActivatedRoute, ParamMap, Router} from "@angular/router";
-import {BookTypeService} from "../../services/book-type.service";
-import {FormControl, FormGroup, Validators} from "@angular/forms";
-import {User} from "../../entities/user";
-import {FileService} from "../../services/file.service";
-import {WebStorageService} from "../../services/web-storage.service";
-
+import { CommonModule } from '@angular/common';
+import {
+  Component,
+  DestroyRef,
+  OnInit,
+  ViewChild,
+  inject,
+} from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  EMPTY,
+  Subject,
+  catchError,
+  combineLatest,
+  finalize,
+  of,
+  startWith,
+  switchMap,
+  tap,
+} from 'rxjs';
+import {
+  CatalogBook,
+  CatalogCategory,
+  CatalogService,
+} from '../../services/catalog.service';
+import { BookManagementService } from '../../services/book-management.service';
+import { AlertService } from '../../services/alert.service';
+import { ConfirmService } from '../../services/confirm.service';
+import { apiErrorMessage, pageNumbers } from '../../services/api-feedback';
+import { AddBookComponent } from '../add-book/add-book.component';
+import { BookWorkspaceService } from '../../services/book-workspace.service';
+import { StyledSelectComponent } from '../styled-select/styled-select.component';
 @Component({
   selector: 'app-manage-books',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    RouterModule,
+    AddBookComponent,
+    StyledSelectComponent,
+  ],
   templateUrl: './manage-books.component.html',
-  styleUrl: './manage-books.component.css'
+  styleUrls: ['../workspace-page.css', './manage-books.component.css'],
 })
-export class ManageBooksComponent implements OnInit{
-  protected declare books: Book[]
-  protected declare booksByCategory: Book[];
-  protected declare bookType: BookType
-  protected declare bookTypes: BookType[]
-
-  private declare file: File | null
-  protected declare formGroup: FormGroup;
-  private declare user: User | null
-  protected declare book: Book
-  protected visibleForm: boolean = false;
-
-  // ** Popup
-  protected iconMode: 'WARN' | 'ERROR' | 'SUCCESS'= 'WARN';
-  public visible: boolean = false;
-  protected body!: string;
-
-  constructor(private readonly booksService: BookService,
-              private readonly bookTypeService: BookTypeService,
-              private readonly fileService: FileService,
-              private readonly webStorageService: WebStorageService,
-              private readonly activatedRoute: ActivatedRoute,
-              private readonly router: Router) {}
-
+export class ManageBooksComponent implements OnInit {
+  protected readonly catalog = inject(CatalogService);
+  private readonly service = inject(BookManagementService);
+  private readonly route = inject(ActivatedRoute);
+  protected readonly router = inject(Router);
+  private readonly alerts = inject(AlertService);
+  private readonly confirm = inject(ConfirmService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly reload$ = new Subject<void>();
+  private readonly workspace = inject(BookWorkspaceService);
+  @ViewChild(AddBookComponent) private editor?: AddBookComponent;
+  protected editorId: string | null = null;
+  protected readonly search = new FormControl('', { nonNullable: true });
+  protected readonly sortOptions = [
+    { value: 'createdAt:desc', label: 'เพิ่มล่าสุด' },
+    { value: 'title:asc', label: 'ชื่อหนังสือ A–Z' },
+    { value: 'price:asc', label: 'ราคาต่ำไปสูง' },
+    { value: 'price:desc', label: 'ราคาสูงไปต่ำ' },
+  ];
+  protected items: CatalogBook[] = [];
+  protected categories: CatalogCategory[] = [];
+  protected get categoryOptions() {
+    return [
+      { value: '', label: 'ทุกหมวดหนังสือ' },
+      ...this.categories.map((category) => ({
+        value: category.documentId,
+        label: category.type,
+      })),
+    ];
+  }
+  protected category = '';
+  protected categoriesError = false;
+  protected page = 1;
+  protected pageCount = 0;
+  protected total = 0;
+  protected sort = 'createdAt:desc';
+  protected loading = true;
+  protected error = '';
+  protected pending = false;
+  protected saving = false;
+  protected get pages(): number[] {
+    return pageNumbers(this.page, this.pageCount);
+  }
+  isSaving(): boolean {
+    return this.saving || !!this.editor?.isSaving();
+  }
+  hasUnsavedChanges(): boolean {
+    return !!this.editor?.hasUnsavedChanges();
+  }
   ngOnInit(): void {
-    this.loadBookTypeAndBooks()
-    this.bookTypeService.initialBookTypes()
-    this.loadBookTypes()
-    this.user = this.webStorageService.getUserFormToken()
-    this.bookTypeService.initialBookTypes()
-    this.bookTypeService.bookTypesObservable.subscribe(bookTypes => (this.bookTypes = bookTypes));
-    this.formGroup = new FormGroup({
-      bid: new FormControl(null, Validators.required),
-      title: new FormControl(null, Validators.required),
-      description: new FormControl(null, Validators.required),
-      price: new FormControl(null, Validators.required),
-      file: new FormControl(null, Validators.required),
-      type: new FormControl(null, Validators.required)
-    })
-    if (this.user === null || this.user.authorities !== 'ADMIN') {
-      this.visible = true
-      this.iconMode = 'ERROR'
-      this.body = 'You are not allow here!'
+    this.workspace.createRequests
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.openEditor(''));
+    this.loadCategories();
+    combineLatest([
+      this.route.queryParamMap,
+      this.reload$.pipe(startWith(undefined)),
+    ])
+      .pipe(
+        tap(([params]) => {
+          const editor = params.get('create') === '1' ? '' : params.get('edit');
+          if (editor !== null) this.openEditor(editor, true);
+          this.loading = true;
+          this.error = '';
+          const page = Number(params.get('page') || 1);
+          this.page = Number.isSafeInteger(page) && page > 0 ? page : 1;
+          this.sort = this.sortOptions.some(
+            (option) => option.value === params.get('sort'),
+          )
+            ? params.get('sort')!
+            : 'createdAt:desc';
+          this.category = params.get('category') || '';
+          this.search.setValue((params.get('search') || '').slice(0, 200), {
+            emitEvent: false,
+          });
+        }),
+        switchMap(() =>
+          this.catalog
+            .getBooks(
+              this.category,
+              this.page,
+              this.search.value.trim(),
+              this.sort,
+            )
+            .pipe(
+              catchError((error) => {
+                this.error = apiErrorMessage(error);
+                this.alerts.error('โหลดหนังสือไม่สำเร็จ', this.error);
+                return of(null);
+              }),
+            ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((response) => {
+        this.loading = false;
+        if (!response) return;
+        this.items = response.data;
+        this.total = response.meta.pagination.total;
+        this.pageCount = response.meta.pagination.pageCount;
+        if (this.page > Math.max(1, this.pageCount))
+          this.changePage(Math.max(1, this.pageCount));
+      });
+  }
+  protected openEditor(id: string, fromRoute = false): void {
+    const clearRoute = () => {
+      if (fromRoute)
+        void this.router.navigate([], {
+          relativeTo: this.route,
+          queryParams: { create: null, edit: null },
+          queryParamsHandling: 'merge',
+          replaceUrl: true,
+        });
+    };
+    if (this.pending || this.isSaving()) {
+      this.alerts.warning('กำลังทำรายการ', 'กรุณารอให้บันทึกเสร็จก่อน');
+      clearRoute();
+      return;
     }
-  }
-
-  private loadBookTypeAndBooks() : void {
-    this.bookType = new BookType()
-    // Note use => subscribe() for dynamic mean when user choose category subscribe(() => { ... }) method will work
-    this.activatedRoute.queryParamMap.subscribe((params : ParamMap) : void => {
-      if (params.has("btid")) { // check query param is it exist?
-        this.bookType.btid = Number(params.get("btid")!)
-        this.bookType.type = params.get("type")!
-      }
-      else {
-        this.bookType.btid = 1
-        this.bookType.type = "Drama"
-      }
-      this.loadBooks()
-    })
-  }
-
-  private loadBooks() : void {
-    this.booksService.getBooksByTypeCountReviews(this.bookType.btid).subscribe((books: Book[]) => (this.booksByCategory = books))
-  }
-
-  private loadBookTypes() : void {
-    this.bookTypeService.bookTypesObservable.subscribe((bookTypes : BookType[]) => this.bookTypes = bookTypes)
-  }
-
-  protected onSelectBookType(bookType: BookType) {
-    this.bookType = bookType
-    this.loadBooks()
-  }
-
-  protected uploadFileFromInputToAttribute(event: any): void {
-    const file: File = event.target.files[0];
-    if (file) {
-      this.file = file;
-    } else {
-      this.file = null;
-    }
-  }
-
-  protected onSubmit(): void {
-    if (this.formGroup.valid) {
-      if (this.file) {
-        this.fileService.upload(this.file).subscribe((resFile: { image: string, size: number }) => {
-          this.book = new Book()
-          this.book.bid = this.formGroup.get('bid')?.value;
-          this.book.title = this.formGroup.get('title')?.value;
-          this.book.image = resFile.image
-          this.book.description = this.formGroup.get('description')?.value;
-          this.book.price = this.formGroup.get('price')?.value;
-          this.book.btid = this.formGroup.get('type')?.value;
-          this.booksService.updateBook(this.book).subscribe(resBook => {
-            if (resBook) {
-              this.formGroup.reset();
-              this.visible = true
-              this.iconMode = 'SUCCESS'
-              this.body = 'Update Book Successfully'
-              this.loadBooks()
-            }
-          }, (errorResponse) => {
-            this.visible = true
-            this.iconMode = 'WARN'
-            this.body = 'Update Book Failed : ' + errorResponse['error']['message'];
-          })
-        }, (errorResponse) => {
-          if (errorResponse['error']['message']) {
-            this.visible = true
-            this.iconMode = 'WARN'
-            this.body = 'Updated Book Failed : ' + errorResponse['error']['message'];
-          }
+    const show = () => {
+      this.editorId = id;
+      clearRoute();
+      setTimeout(() =>
+        document
+          .getElementById('book-editor-heading')
+          ?.scrollIntoView({ block: 'start', behavior: 'smooth' }),
+      );
+    };
+    if (this.editorId !== id && this.hasUnsavedChanges())
+      this.confirm
+        .ask({
+          title: 'เปลี่ยนรายการที่แก้ไข?',
+          detail:
+            'ข้อมูลที่แก้ไขยังไม่ได้บันทึก คุณต้องการละทิ้งการแก้ไขและเปิดรายการใหม่หรือไม่?',
+          label: 'เปิดรายการใหม่',
         })
-      }
-    }
-    else {
-      this.visible = true
-      this.iconMode = 'WARN'
-      this.body = 'Warning invalid input!'
-    }
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((answer) => {
+          if (answer) show();
+          else clearRoute();
+        });
+    else show();
   }
-
-  protected setCloseEvent(): void {
-    this.visible = false;
-    if (this.body ==='Token is expiry! Login again' || this.body ==='You are not allow here!') {
-      this.router.navigate(['']).then(() => (this.webStorageService.clearSession()))
-    }
+  protected closeEditor(): void {
+    if (this.isSaving()) return;
+    if (this.hasUnsavedChanges())
+      this.confirm
+        .ask({
+          title: 'ปิดฟอร์มนี้?',
+          detail:
+            'ข้อมูลที่แก้ไขยังไม่ได้บันทึก คุณต้องการละทิ้งการแก้ไขหรือไม่?',
+          label: 'ปิดฟอร์ม',
+        })
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe((answer) => {
+          if (answer) this.editorId = null;
+        });
+    else this.editorId = null;
   }
-
-  protected setOkEvent(): void {
-    this.visible = false;
-    // this.router.navigate(['']).then(() => (this.webStorageService.clearSession()))
+  protected saved(): void {
+    const created = this.editorId === '';
+    this.editorId = null;
+    if (created)
+      void this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { sort: 'createdAt:desc' },
+      });
+    this.reload$.next();
   }
-
-  protected enableFormEdit(book: Book) {
-    this.book = book
-    this.visibleForm = true
-    this.formGroup.patchValue({
-      bid : this.book.bid,
-      title : this.book.title,
-      description : this.book.description,
-      price : this.book.price,
-      type : this.book.btid
-    })
+  protected loadCategories(): void {
+    this.categoriesError = false;
+    this.catalog
+      .getCategories()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (categories) => (this.categories = categories),
+        error: () => (this.categoriesError = true),
+      });
+  }
+  protected reload(): void {
+    if (!this.pending) this.reload$.next();
+  }
+  protected filter(category = this.category, sort = this.sort): void {
+    if (this.pending) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: this.search.value.trim() || null,
+        sort,
+        category: category || null,
+        page: null,
+      },
+    });
+  }
+  protected clearFilters(): void {
+    this.search.setValue('');
+    this.filter('', 'createdAt:desc');
+  }
+  protected changePage(page: number): void {
+    if (this.pending) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: page > 1 ? page : null },
+      queryParamsHandling: 'merge',
+    });
+  }
+  protected remove(book: CatalogBook): void {
+    if (this.pending || this.editorId !== null) return;
+    this.pending = true;
+    this.confirm
+      .ask({
+        title: 'ลบหนังสือเล่มนี้?',
+        detail: `“${book.title}”\nหนังสือและรีวิวทั้งหมดที่เกี่ยวข้อง (${book.totalReviews} รีวิวในรายการล่าสุด) จะถูกลบอย่างถาวร\nโปรดตรวจสอบชื่อหนังสือก่อนยืนยัน`,
+        label: 'ลบหนังสือและรีวิว',
+        danger: true,
+      })
+      .pipe(
+        switchMap((confirmed) => {
+          if (!confirmed) return EMPTY;
+          this.saving = true;
+          return this.service.delete(book.documentId);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => {
+          this.pending = false;
+          this.saving = false;
+        }),
+      )
+      .subscribe({
+        next: () => {
+          this.alerts.success(
+            'ลบหนังสือแล้ว',
+            `นำ “${book.title}” และรีวิวที่เกี่ยวข้องออกจากชั้นหนังสือแล้ว`,
+          );
+          this.reload$.next();
+        },
+        error: (error) =>
+          this.alerts.error('ลบหนังสือไม่สำเร็จ', apiErrorMessage(error)),
+      });
+  }
+  protected imageError(event: Event): void {
+    (event.target as HTMLImageElement).src =
+      'assets/images/book-placeholder.svg';
+  }
+  protected track(_index: number, item: CatalogBook): string {
+    return item.documentId;
   }
 }

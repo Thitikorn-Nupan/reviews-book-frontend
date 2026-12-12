@@ -1,6 +1,7 @@
 :host {
   display: block;
 }
+
 .account-links {
   display: flex;
   align-items: center;
@@ -9,35 +10,42 @@
   border-left: 1px solid var(--rb-border);
   padding-left: 25px;
 }
+
 .account-links a,
 .account-links button {
   padding: 10px 0;
   white-space: nowrap;
   color: var(--rb-dim);
 }
+
 .account-links .register-link {
   padding: 11px 17px;
   border-radius: 6px;
   background: var(--rb-accent);
   color: var(--rb-on-accent);
 }
+
 .register-link span {
   margin-left: 14px;
 }
+
 .account-links a:hover,
 .account-links button:hover {
   color: var(--rb-gold);
 }
+
 .account-links .register-link:hover {
   background: var(--rb-accent);
   color: var(--rb-on-accent);
 }
+
 a:focus-visible,
 button:focus-visible {
   outline: 2px solid var(--rb-focus);
   outline-offset: 4px;
 }
-@media (max-width: 1050px) {
+
+@media (max-width: 1280px) {
   .account-links {
     align-items: stretch;
     flex-direction: column;
@@ -47,11 +55,13 @@ button:focus-visible {
     padding: 12px 0 0;
     margin-top: 8px;
   }
+
   .account-links a,
   .account-links button {
     padding: 12px;
     text-align: left;
   }
+
   .account-links .register-link {
     text-align: center;
   }

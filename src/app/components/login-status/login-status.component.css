@@ -1,0 +1,217 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--rb-fg);
+}
+.account {
+  position: relative;
+}
+.account-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  border-radius: 9px;
+  padding: 5px 8px 5px 5px;
+  max-width: 220px;
+  width: 100%;
+}
+.account-toggle:hover {
+  background: var(--rb-hover);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--rb-border);
+  border-radius: 50%;
+  background: var(--rb-inset);
+  color: var(--rb-accent);
+  font:
+    600 17px Georgia,
+    serif;
+  flex-shrink: 0;
+}
+.account-summary {
+  min-width: 0;
+  flex: 1;
+}
+.account-summary strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  max-width: 135px;
+}
+.account-summary small {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  color: var(--rb-dim);
+  margin-top: 2px;
+  white-space: nowrap;
+}
+.online-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--rb-focus);
+  flex-shrink: 0;
+}
+.account-toggle svg {
+  color: var(--rb-dim);
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+.rotated {
+  transform: rotate(180deg);
+}
+.account-panel {
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 15px);
+  width: 300px;
+  max-width: calc(100vw - 44px);
+  border: 1px solid var(--rb-border);
+  border-radius: 12px;
+  background: var(--rb-surface);
+  box-shadow: 0 16px 45px var(--rb-shadow);
+  padding: 20px;
+  z-index: 60;
+}
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 10px;
+  color: var(--rb-dim);
+  margin-bottom: 18px;
+}
+.role-badge {
+  padding: 3px 9px;
+  border-radius: 20px;
+  color: var(--rb-accent);
+  background: var(--rb-inset);
+  font-size: 10px;
+}
+.username {
+  display: block;
+  font-size: 16px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.email {
+  font-size: 12px;
+  color: var(--rb-dim);
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+.session-status {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 14px 0 17px;
+  font-size: 11px;
+  color: var(--rb-soft-fg);
+}
+.session-status .online-dot {
+  margin-top: 5px;
+}
+.session-status small {
+  display: block;
+  font-size: 10px;
+  color: var(--rb-dim);
+  margin-top: 3px;
+}
+.panel-link {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 0;
+  font-size: 12px;
+  border-top: 1px solid var(--rb-border);
+  color: var(--rb-fg);
+}
+.panel-link:hover {
+  color: var(--rb-gold);
+}
+.admin-heading {
+  margin: 14px 0 8px;
+  color: var(--rb-soft-fg);
+}
+.sound-setting {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding: 13px 0 9px;
+  border-top: 1px solid var(--rb-border);
+  font-size: 11px;
+  color: var(--rb-dim);
+}
+.sound-setting > span:last-child {
+  color: var(--rb-accent);
+}
+.panel-link.current {
+  color: var(--rb-accent);
+  font-weight: 650;
+}
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border-radius: 6px;
+  padding: 10px 11px;
+  width: 100%;
+  margin-top: 7px;
+  color: var(--rb-error);
+  font-size: 12px;
+  text-align: left;
+}
+.logout-button:hover {
+  background: var(--rb-inset);
+}
+.logout-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.account-error {
+  color: var(--rb-error);
+  font-size: 11px;
+  line-height: 1.7;
+  padding: 10px 0;
+}
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--rb-focus);
+  outline-offset: 3px;
+}
+@media (max-width: 1280px) {
+  .account-toggle {
+    max-width: none;
+    padding: 7px;
+  }
+  .account-summary strong {
+    max-width: none;
+  }
+  .account-panel {
+    max-height: none;
+    position: static;
+    box-shadow: none;
+    margin-top: 10px;
+    width: 100%;
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .account-toggle svg {
+    transition: none;
+  }
+}
