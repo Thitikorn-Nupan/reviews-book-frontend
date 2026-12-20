@@ -1,5 +1,5 @@
 <header class="site-header">
-  <nav class="nav-shell" aria-label="เมนูหลัก">
+  <nav class="nav-shell" [class.member-nav]="!!auth.user()" [class.admin-nav]="auth.user()?.role?.type === 'admin'" aria-label="เมนูหลัก">
     <a class="brand" routerLink="/books" aria-label="Review Books หน้าหลัก"
       ><span class="brand-icon"
         ><img src="assets/icons/logo.png" alt="" width="28" height="28" /></span
@@ -59,15 +59,15 @@
           />
         </svg>
       </button>
-      <button
-        class="mobile-toggle"
-        type="button"
-        (click)="enableDropdown = !enableDropdown"
-        [attr.aria-expanded]="enableDropdown"
-        aria-controls="main-navigation"
-        [attr.aria-label]="enableDropdown ? 'ปิดเมนู' : 'เปิดเมนู'"
-      >
-        <span aria-hidden="true">{{ enableDropdown ? '✕' : '☰' }}</span>
+      <button #menuToggle class="mobile-toggle" type="button"
+        (click)="toggleMenu()" [attr.aria-expanded]="enableDropdown" aria-controls="main-navigation" [attr.aria-label]="enableDropdown ? 'ปิดเมนู' : 'เปิดเมนู'">
+        <svg *ngIf="!enableDropdown" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <svg *ngIf="enableDropdown" width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+        <span>{{ enableDropdown ? 'ปิด' : 'เมนู' }}</span>
       </button>
     </div>
     <div
@@ -75,16 +75,18 @@
       class="navigation"
       [class.is-open]="enableDropdown"
     >
+      <h2 class="panel-title">เมนูหลัก</h2>
+      <div class="nav-pages">
       <a
-        class="library-link"
+        class="library-link" (click)="enableDropdown = false"
         routerLink="/books"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-        >ชั้นหนังสือ</a
+        ><svg class="library-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-4-2H4zM20 5h-4a3 3 0 0 0-3 3v12a4 4 0 0 1 4-2h3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>ชั้นหนังสือ</span></a
       >
       <a
         *ngIf="auth.user()"
-        class="library-link"
+        class="library-link" (click)="enableDropdown = false"
         routerLink="/history-review"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
@@ -92,14 +94,14 @@
       >
       <ng-container *ngIf="auth.user()?.role?.type === 'admin'">
         <a
-          class="library-link"
+          class="library-link" (click)="enableDropdown = false"
           routerLink="/manage-reviews"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
           >จัดการรีวิว</a
         >
         <a
-          class="library-link"
+          class="library-link" (click)="enableDropdown = false"
           routerLink="/manage-books"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
@@ -109,10 +111,17 @@
           เพิ่มหนังสือ
         </button>
       </ng-container>
+      </div>
+      <section class="nav-catalog" aria-label="หมวดหนังสือ">
+      <p class="section-label">หมวดหนังสือ</p>
       <menubar-categories
         (categorySelected)="enableDropdown = false"
       ></menubar-categories>
+      </section>
+      <section class="nav-account" aria-label="บัญชีผู้ใช้">
+      <p class="section-label account-label">บัญชีผู้ใช้</p>
       <menubar-status-register></menubar-status-register>
+      </section>
     </div>
   </nav>
 </header>

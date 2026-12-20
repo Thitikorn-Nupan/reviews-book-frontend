@@ -1,4 +1,4 @@
-import { Component, DestroyRef, HostListener, inject } from '@angular/core';
+import { Component, DestroyRef, HostListener, ElementRef, ViewChild, inject } from '@angular/core';
 import { NavigationEnd, Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { filter } from 'rxjs';
@@ -15,7 +15,13 @@ export class MenubarComponent {
   protected readonly theme = inject(ThemeService);
   protected readonly auth = inject(UserRegisterService);
   private readonly workspace = inject(BookWorkspaceService);
+  @ViewChild('menuToggle') private menuToggle?: ElementRef<HTMLButtonElement>;
   protected enableDropdown = false;
+  protected toggleMenu(): void { this.enableDropdown = !this.enableDropdown; }
+  @HostListener('window:resize')
+  protected onResize(): void {
+    if (window.innerWidth > 960) this.enableDropdown = false;
+  }
   constructor(private readonly router: Router) {
     router.events
       .pipe(
@@ -34,6 +40,9 @@ export class MenubarComponent {
       });
   }
   @HostListener('document:keydown.escape') closeMenu(): void {
-    this.enableDropdown = false;
+    if (this.enableDropdown) {
+      this.enableDropdown = false;
+      this.menuToggle?.nativeElement.focus();
+    }
   }
 }

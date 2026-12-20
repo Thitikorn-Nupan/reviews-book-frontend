@@ -3,7 +3,7 @@
   position: relative;
   min-width: 0;
   width: 180px;
-  font-size: 12px;
+  font-size: var(--rb-select-font-size, 14px);
   color: var(--rb-fg);
 }
 

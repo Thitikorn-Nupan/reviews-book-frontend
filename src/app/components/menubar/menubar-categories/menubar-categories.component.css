@@ -31,8 +31,9 @@ rb-styled-select {
   outline: 2px solid var(--rb-focus);
   outline-offset: 2px;
 }
-@media (max-width: 1280px) {
+@media (max-width: 960px) {
   rb-styled-select {
+    --rb-select-font-size: 16px;
     width: 100%;
   }
   .message {

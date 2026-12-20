@@ -193,7 +193,7 @@ button:focus-visible {
   outline: 2px solid var(--rb-focus);
   outline-offset: 3px;
 }
-@media (max-width: 1280px) {
+@media (max-width: 960px) {
   .account-toggle {
     max-width: none;
     padding: 7px;
