@@ -5,6 +5,7 @@
   role="combobox"
   aria-haspopup="listbox"
   [class.is-open]="open"
+  [class.plain]="plain"
   [class.invalid]="invalid"
   [disabled]="isDisabled || !options.length"
   [attr.aria-invalid]="invalid"
@@ -16,7 +17,7 @@
   (click)="toggle()"
   (keydown)="keydown($event)"
 >
-  <span class="selected-label">{{ selectedLabel }}</span>
+  <span class="selected-label">{{ prefix }}{{ selectedLabel }}</span>
   <svg
     class="select-chevron"
     [class.is-open]="open"
@@ -37,6 +38,7 @@
 </button>
 <div
   class="select-popover"
+  [class.align-start]="plain"
   [class.is-open]="open"
   [attr.inert]="open ? null : ''"
   [attr.aria-hidden]="!open"

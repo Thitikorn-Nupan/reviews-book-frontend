@@ -84,6 +84,12 @@
         class="panel-link"
         ><span>เพิ่มหนังสือใหม่</span><span aria-hidden="true">＋</span></a
       >
+      <a
+        routerLink="/review-statistics"
+        routerLinkActive="current"
+        class="panel-link"
+        ><span>สรุปสถิติการรีวิว</span><span aria-hidden="true">↗</span></a
+      >
     </ng-container>
     <p *ngIf="auth.notice()" class="account-error" role="alert">
       {{ auth.notice() }}

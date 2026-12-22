@@ -7,7 +7,7 @@ import {
   OnInit,
   inject,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -31,12 +31,14 @@ import { ConfirmService } from '../../services/confirm.service';
 import { UserRegisterService } from '../../services/user-register.service';
 import { apiErrorMessage, pageNumbers } from '../../services/api-feedback';
 import { createReviewForm } from '../../services/review-form';
+import { CleanTextDirective } from '../../forms/clean-text.directive';
+import { NumberFormatDirective } from '../../forms/number-format.directive';
 import { StyledSelectComponent } from '../styled-select/styled-select.component';
 registerLocaleData(thai);
 @Component({
   selector: 'app-history-review',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterModule, StyledSelectComponent],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule, RouterModule, StyledSelectComponent, CleanTextDirective, NumberFormatDirective],
   templateUrl: './history-review.component.html',
   styleUrls: ['../workspace-page.css', './history-review.component.css'],
 })

@@ -6,12 +6,16 @@
   position: relative;
 }
 rb-styled-select {
-  width: 180px;
+  width: auto;
+  max-width: 260px;
+}
+.category-chips {
+  display: none;
 }
 .message {
   position: absolute;
   top: calc(100% + 8px);
-  right: 0;
+  left: 0;
   width: 220px;
   padding: 12px;
   border: 1px solid var(--rb-border);
@@ -27,14 +31,35 @@ rb-styled-select {
   text-decoration: underline;
   padding: 4px 0;
 }
-.message button:focus-visible {
+.message button:focus-visible,
+.category-chips button:focus-visible {
   outline: 2px solid var(--rb-focus);
   outline-offset: 2px;
 }
 @media (max-width: 960px) {
-  rb-styled-select {
-    --rb-select-font-size: 16px;
-    width: 100%;
+  .desktop-select {
+    display: none;
+  }
+  .category-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .category-chips button {
+    min-height: 44px;
+    padding: 9px 16px;
+    border: 1px solid var(--rb-border);
+    border-radius: 10px;
+    background: var(--rb-inset);
+    color: var(--rb-fg);
+    font-size: 15px;
+    overflow-wrap: anywhere;
+  }
+  .category-chips button.selected {
+    border-color: var(--rb-accent);
+    background: var(--rb-accent);
+    color: var(--rb-on-accent);
+    font-weight: 600;
   }
   .message {
     position: static;

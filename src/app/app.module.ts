@@ -20,6 +20,7 @@ import { AlertComponent } from './components/alert/alert.component';
 import { ConfirmDialogComponent } from './components/confirm-dialog/confirm-dialog.component';
 import { BookLoadingComponent } from './components/book-loading/book-loading.component';
 import { StyledSelectComponent } from './components/styled-select/styled-select.component';
+import { CleanTextDirective } from './forms/clean-text.directive';
 import { VisitorStatsComponent } from './components/visitor-stats/visitor-stats.component';
 
 @NgModule({
@@ -40,6 +41,7 @@ import { VisitorStatsComponent } from './components/visitor-stats/visitor-stats.
     AlertComponent,
     ConfirmDialogComponent,
     StyledSelectComponent,
+    CleanTextDirective,
     BookLoadingComponent,
     AppRoutingModule,
     HttpClientModule,

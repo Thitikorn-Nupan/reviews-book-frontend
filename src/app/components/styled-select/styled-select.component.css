@@ -68,6 +68,22 @@
   box-shadow: 0 0 0 3px var(--rb-shadow);
 }
 
+.select-trigger.plain {
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-color: transparent;
+  border-radius: 7px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--rb-dim);
+}
+.select-trigger.plain:hover,
+.select-trigger.plain.is-open {
+  background: var(--rb-hover);
+  color: var(--rb-fg);
+}
+
 .select-trigger:focus-visible {
   outline: 2px solid var(--rb-focus);
   outline-offset: 3px;
@@ -109,6 +125,12 @@
     opacity 0.18s,
     transform 0.18s,
     visibility 0.18s;
+}
+
+.select-popover.align-start {
+  right: auto;
+  left: 0;
+  transform-origin: top left;
 }
 
 .select-popover.is-open {

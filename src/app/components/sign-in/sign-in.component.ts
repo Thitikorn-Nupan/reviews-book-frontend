@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserRegisterService } from '../../services/user-register.service';
+import { emailFormat, noThai, notBlank } from '../../forms/input-rules';
 import { safeReturnUrl } from '../login/login.component';
 
 @Component({
@@ -32,13 +33,16 @@ export class SignInComponent implements OnInit {
         nonNullable: true,
         validators: [
           Validators.required,
-          (control) => Validators.email(new FormControl(control.value.trim())),
+          Validators.maxLength(254),
+          emailFormat,
         ],
       }),
       password: new FormControl('', {
         nonNullable: true,
         validators: [
           Validators.required,
+          notBlank,
+          noThai,
           Validators.minLength(8),
           (control) =>
             new TextEncoder().encode(control.value).length <= 72
@@ -66,6 +70,10 @@ export class SignInComponent implements OnInit {
   ngOnInit(): void {
     if (this.auth.user())
       void this.router.navigateByUrl(this.returnUrl, { replaceUrl: true });
+  }
+
+  protected get hasMarks(): boolean {
+    return /\p{M}/u.test(this.form.controls.username.value);
   }
 
   protected invalid(

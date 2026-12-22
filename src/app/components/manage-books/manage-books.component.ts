@@ -6,7 +6,7 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import {FormControl, FormsModule, ReactiveFormsModule} from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
@@ -31,6 +31,7 @@ import { ConfirmService } from '../../services/confirm.service';
 import { apiErrorMessage, pageNumbers } from '../../services/api-feedback';
 import { AddBookComponent } from '../add-book/add-book.component';
 import { BookWorkspaceService } from '../../services/book-workspace.service';
+import { CleanTextDirective } from '../../forms/clean-text.directive';
 import { StyledSelectComponent } from '../styled-select/styled-select.component';
 @Component({
   selector: 'app-manage-books',
@@ -41,6 +42,8 @@ import { StyledSelectComponent } from '../styled-select/styled-select.component'
     RouterModule,
     AddBookComponent,
     StyledSelectComponent,
+    FormsModule,
+    CleanTextDirective,
   ],
   templateUrl: './manage-books.component.html',
   styleUrls: ['../workspace-page.css', './manage-books.component.css'],

@@ -40,6 +40,10 @@ export class StyledSelectComponent implements ControlValueAccessor, OnChanges {
   @Input() disabled = false;
   @Input() invalid = false;
   @Input() describedBy = '';
+  /** Text shown before the selected value, for menus without a visible label. */
+  @Input() prefix = '';
+  /** Borderless trigger that blends into a navigation bar. */
+  @Input() plain = false;
   @Output() valueChange = new EventEmitter<string>();
   @ViewChild('trigger') private trigger?: ElementRef<HTMLButtonElement>;
   protected open = false;

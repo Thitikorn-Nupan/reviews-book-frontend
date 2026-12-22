@@ -287,11 +287,12 @@
                 </div>
                 <input
                   id="review-rating"
-                  type="number"
-                  formControlName="rating"
+                  type="text"
+                  rbNumberFormat
+                  [decimals]="1"
                   min="0"
                   max="5"
-                  step="0.1"
+                  formControlName="rating"
                   placeholder="0–5"
                   [attr.aria-invalid]="
                     form.controls.rating.invalid && form.controls.rating.touched
@@ -316,6 +317,7 @@
               >
               <textarea
                 id="review-comment"
+                rbCleanText
                 formControlName="comment"
                 rows="5"
                 maxlength="10000"

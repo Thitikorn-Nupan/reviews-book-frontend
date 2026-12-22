@@ -56,6 +56,9 @@
           <span aria-hidden="true">⌕</span
           ><input
             id="history-search"
+            rbCleanText
+            #searchText="rbCleanText"
+            [enterSubmits]="true"
             [formControl]="search"
             [readOnly]="!!editing || pending"
             maxlength="200"
@@ -81,6 +84,9 @@
         ><rb-styled-select id="history-sort" label="เรียงรีวิว" [options]="sortOptions" [value]="sort" (valueChange)="filter($event)" [disabled]="!!editing || pending"></rb-styled-select>
       </form>
     </div>
+    <p *ngIf="searchText.blocked()" class="field-error" role="status">
+      ใช้ได้เฉพาะตัวอักษร ตัวเลข และ ' ’ . , : -
+    </p>
     <p *ngIf="editing" class="editing-note" role="status">
       คุณกำลังแก้ไขรีวิว กรุณาบันทึกหรือยกเลิกก่อนเลือกรายการอื่น
     </p>
@@ -222,11 +228,13 @@
               <label for="history-rating">คะแนนของคุณ</label
               ><input
                 id="history-rating"
-                type="number"
-                formControlName="rating"
+                type="text"
+                rbNumberFormat
+                [decimals]="1"
                 min="0"
                 max="5"
-                step="0.1"
+                placeholder="0.0"
+                formControlName="rating"
                 aria-describedby="history-rating-error"
                 [attr.aria-invalid]="
                   form.controls.rating.touched && form.controls.rating.invalid
@@ -245,6 +253,7 @@
             <label for="history-comment">ข้อความรีวิว</label
             ><textarea
               id="history-comment"
+              rbCleanText
               formControlName="comment"
               rows="5"
               maxlength="10000"

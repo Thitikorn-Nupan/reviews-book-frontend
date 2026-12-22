@@ -38,6 +38,15 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'review-statistics',
+    data: { admin: true },
+    canActivate: [accessGuard],
+    loadComponent: () =>
+      import('./components/review-statistics/review-statistics.component').then(
+        (m) => m.ReviewStatisticsComponent,
+      ),
+  },
+  {
     path: 'add-new-book',
     redirectTo: 'manage-books?create=1',
     pathMatch: 'full',

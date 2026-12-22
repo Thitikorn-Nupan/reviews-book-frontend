@@ -112,6 +112,8 @@
             >ชื่อหนังสือ <span class="required">*</span></label
           ><input
             id="book-title"
+            rbCleanText
+            #titleText="rbCleanText"
             formControlName="title"
             maxlength="255"
             placeholder="ชื่อหนังสือที่จะแสดงบนชั้น"
@@ -125,7 +127,14 @@
             class="field-error"
             *ngIf="form.controls.title.touched && form.controls.title.invalid"
           >
-            กรุณากรอกชื่อหนังสือ 1–255 ตัวอักษร
+            {{
+              form.controls.title.hasError('special')
+                ? "ชื่อหนังสือมีอักขระพิเศษที่ใช้ไม่ได้ ใช้ได้เฉพาะตัวอักษร ตัวเลข และ \' ’ . , : -"
+                : 'กรุณากรอกชื่อหนังสือ 1–255 ตัวอักษร'
+            }}
+          </p>
+          <p *ngIf="titleText.blocked()" class="field-error" role="status">
+            ใช้ได้เฉพาะตัวอักษร ตัวเลข และ ' ’ . , : -
           </p>
         </div>
         <div class="field-row">
@@ -154,11 +163,9 @@
               <span aria-hidden="true">฿</span
               ><input
                 id="book-price"
-                type="number"
+                type="text"
+                rbNumberFormat
                 formControlName="price"
-                min="0"
-                max="9999.99"
-                step="0.01"
                 placeholder="0.00"
                 aria-describedby="book-price-error"
                 [attr.aria-invalid]="
@@ -181,6 +188,7 @@
             <span class="optional">ไม่บังคับ</span></label
           ><textarea
             id="book-description"
+            rbCleanText
             formControlName="description"
             maxlength="500"
             rows="7"

@@ -1,10 +1,25 @@
 <div class="category-select" [attr.aria-busy]="loading">
   <rb-styled-select
+    class="desktop-select"
     label="หมวดหนังสือ"
+    prefix="หมวดหนังสือ: "
+    [plain]="true"
     [options]="options"
     [value]="category"
     (valueChange)="choose($event)"
   ></rb-styled-select>
+  <!-- Phones and tablets: every category is visible and one tap away. -->
+  <div class="category-chips" role="group" aria-label="เลือกหมวดหนังสือ">
+    <button
+      *ngFor="let option of options"
+      type="button"
+      [class.selected]="option.value === category"
+      [attr.aria-pressed]="option.value === category"
+      (click)="choose(option.value)"
+    >
+      {{ option.label }}
+    </button>
+  </div>
   <p *ngIf="loading" class="message" role="status">กำลังโหลดหมวดหนังสือ…</p>
   <div *ngIf="failed" class="message error" role="alert">
     โหลดหมวดหมู่ไม่สำเร็จ

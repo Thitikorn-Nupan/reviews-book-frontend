@@ -15,6 +15,7 @@
             : '—'
         }}</strong></span
       >
+      <span class="separator" aria-hidden="true">·</span>
       <span class="today-count"
         >วันนี้
         <strong>{{
@@ -23,6 +24,7 @@
             : '—'
         }}</strong></span
       >
+      <span class="separator" aria-hidden="true">·</span>
       <button
         class="stats-toggle"
         type="button"
@@ -31,7 +33,7 @@
         aria-controls="visitor-stats-details"
         [attr.aria-label]="open ? 'ปิดรายละเอียดสถิติ' : 'ดูรายละเอียดสถิติ'"
       >
-        <span class="details-label">สถิติการเข้าชม</span
+        <span>สถิติ<span class="details-label">การเข้าชม</span></span
         ><svg
           width="16"
           height="16"

@@ -200,6 +200,20 @@ button:focus-visible {
   }
   .account-summary strong {
     max-width: none;
+    font-size: 16px;
+  }
+  .account-summary small,
+  .panel-heading,
+  .role-badge,
+  .session-status,
+  .session-status small {
+    font-size: 13px;
+  }
+  .email,
+  .panel-link,
+  .sound-setting,
+  .logout-button {
+    font-size: 15px;
   }
   .account-panel {
     max-height: none;

@@ -5,14 +5,27 @@
   z-index: 60;
   color: var(--rb-fg);
 }
+.separator {
+  color: var(--rb-dim);
+}
+:host-context([data-theme="dark"]) {
+  --rb-border: #30353e;
+}
+:host-context([data-theme="dark"]) .stats-strip {
+  --rb-inset: #161a1e;
+}
+:host-context([data-theme="dark"]) .stats-details {
+  --rb-inset: #262c31;
+  --rb-surface: #1c2028;
+}
 .stats-strip {
   background: var(--rb-inset);
   border-bottom: 1px solid var(--rb-border);
   font-size: 11px;
 }
 .stats-inner {
-  max-width: 1336px;
-  min-height: 43px;
+  max-width: 1208px;
+  min-height: 41px;
   padding: 0 28px;
   margin: auto;
   display: flex;
@@ -38,7 +51,7 @@
   font-weight: 500;
 }
 .stats-main {
-  gap: 20px;
+  gap: 11px;
 }
 .visitor-count strong {
   font-variant-numeric: tabular-nums;
@@ -51,6 +64,7 @@
   color: var(--rb-dim);
 }
 .today-count strong {
+  font-size: 14px;
   color: var(--rb-fg);
   font-variant-numeric: tabular-nums;
 }
@@ -209,18 +223,23 @@ h2 {
   .community {
     display: none;
   }
+  .stats-strip {
+    font-size: 13px;
+  }
   .stats-main {
     flex: 1;
-    gap: 14px;
+    gap: 8px;
   }
   .stats-toggle {
     margin-left: auto;
     margin-right: -6px;
     padding-inline: 6px;
-    min-width: 36px;
+    min-width: 44px;
+    min-height: 44px;
     justify-content: center;
   }
-  .details-label {
+  .details-label,
+  .today-count + .separator {
     display: none;
   }
   .stats-details {

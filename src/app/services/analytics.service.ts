@@ -133,7 +133,7 @@ export class AnalyticsService {
           ? path + '/' + id
           : path;
       }
-      return /^\/(books|login|sign-in|history-review|manage-reviews|manage-books)$/.test(
+      return /^\/(books|login|sign-in|history-review|manage-reviews|manage-books|review-statistics)$/.test(
         path,
       )
         ? path

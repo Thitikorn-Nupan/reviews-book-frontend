@@ -29,7 +29,7 @@ export class MenubarCategoriesComponent implements OnInit {
   private bookTypes: CatalogCategory[] = [];
   @ViewChild(StyledSelectComponent) private select?: StyledSelectComponent;
   @Output() categorySelected = new EventEmitter<void>();
-  protected options: SelectOption[] = [{ value: '', label: 'หนังสือทั้งหมด' }];
+  protected options: SelectOption[] = [{ value: '', label: 'ทั้งหมด' }];
   protected category = '';
   protected loading = true;
   protected failed = false;
@@ -63,7 +63,7 @@ export class MenubarCategoriesComponent implements OnInit {
         next: (categories) => {
           this.bookTypes = categories;
           this.options = [
-            { value: '', label: 'หนังสือทั้งหมด' },
+            { value: '', label: 'ทั้งหมด' },
             ...categories.map((item) => ({
               value: item.documentId,
               label: item.type,

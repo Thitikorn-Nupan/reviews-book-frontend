@@ -53,6 +53,10 @@
           <input
             id="login-identifier"
             type="text"
+            rbCleanText="identifier"
+            #identifierText="rbCleanText"
+            [enterSubmits]="form.valid"
+            maxlength="254"
             formControlName="identifier"
             autocomplete="username"
             autocapitalize="none"
@@ -70,9 +74,17 @@
             class="field-error"
             *ngIf="
               form.controls.identifier.touched &&
-              form.controls.identifier.invalid
+              form.controls.identifier.invalid &&
+              !identifierText.blocked()
             "
-            >กรุณากรอกชื่อผู้ใช้หรืออีเมล</small
+            >{{
+              form.controls.identifier.hasError("email")
+                ? "อีเมลต้องเป็นภาษาอังกฤษและถูกรูปแบบ เช่น name@gmail.com"
+                : "กรุณากรอกชื่อผู้ใช้หรืออีเมล"
+            }}</small
+          >
+          <small *ngIf="identifierText.blocked()" class="field-error" role="status"
+            >ใช้ได้เฉพาะตัวอักษร ตัวเลข และ &#64; . _ - + %</small
           >
         </div>
         <div class="field">
@@ -81,6 +93,9 @@
             <input
               id="login-password"
               [type]="showPassword ? 'text' : 'password'"
+              rbCleanText="password"
+              #passwordText="rbCleanText"
+              [enterSubmits]="form.valid"
               formControlName="password"
               autocomplete="current-password"
               placeholder="กรอกรหัสผ่านของคุณ"
@@ -104,9 +119,14 @@
             id="password-error"
             class="field-error"
             *ngIf="
-              form.controls.password.touched && form.controls.password.invalid
+              form.controls.password.touched &&
+              form.controls.password.invalid &&
+              !passwordText.blocked()
             "
             >กรุณากรอกรหัสผ่าน</small
+          >
+          <small *ngIf="passwordText.blocked()" class="field-error" role="status"
+            >รหัสผ่านใช้ภาษาไทยไม่ได้ กรุณาเปลี่ยนแป้นพิมพ์เป็นภาษาอังกฤษ</small
           >
         </div>
         <button class="submit-button" type="submit" [disabled]="submitting">

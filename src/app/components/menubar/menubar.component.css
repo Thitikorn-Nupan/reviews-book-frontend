@@ -4,29 +4,36 @@
   z-index: 30;
   font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
 }
+:host-context([data-theme="dark"]) {
+  --rb-surface: #1c2028;
+  --rb-border: #30353e;
+  --rb-inset: #262c31;
+  --rb-hover: #303841;
+}
 .site-header {
   background: var(--rb-surface);
   border-bottom: 1px solid var(--rb-border);
   color: var(--rb-fg);
 }
+/* 1152px of content, the same width as the statistics strip above. */
 .nav-shell {
-  max-width: 1336px;
+  max-width: 1208px;
+  min-height: 73px;
   margin: 0 auto;
-  padding: 14px 28px;
-  min-height: 72px;
+  padding: 12px 28px;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 12px;
 }
 .brand {
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  font-size: 23px;
-  font-weight: 750;
-  letter-spacing: -1px;
   flex-shrink: 0;
-  color: var(--rb-fg);
+  font-size: 21px;
+  font-weight: 750;
+  line-height: 1.3;
+  letter-spacing: -0.8px;
 }
 .brand-light { font-weight: 400; margin-left: 3px; }
 .brand small {
@@ -34,71 +41,79 @@
   color: var(--rb-soft-fg);
   font-size: 10px;
   font-weight: 400;
-  letter-spacing: .3px;
+  letter-spacing: .2px;
 }
 .brand-icon {
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
+  width: 41px;
+  height: 41px;
+  border-radius: 10px;
   background: var(--rb-inset);
 }
 .brand-icon img { object-fit: contain; }
-.navigation {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-left: auto;
-  order: 1;
-  font-size: 14px;
-}
 .library-link {
   display: inline-flex;
   align-items: center;
-  min-height: 42px;
-  padding: 8px 10px;
-  border-radius: 9px;
+  gap: 9px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 7px;
   color: var(--rb-dim);
+  font-size: 14px;
   white-space: nowrap;
   text-align: left;
 }
 .library-link:hover, .library-link.active {
   background: var(--rb-hover);
-  color: var(--rb-accent);
+  color: var(--rb-fg);
 }
 .library-link.active { font-weight: 650; }
-.nav-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  order: 2;
-}
+.link-icon { flex-shrink: 0; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
 .theme-toggle, .mobile-toggle {
   display: grid;
   place-items: center;
-  min-width: 44px;
-  height: 44px;
+  min-width: 42px;
+  height: 42px;
   border: 1px solid var(--rb-border);
-  border-radius: 12px;
-  background: var(--rb-surface);
+  border-radius: 10px;
   color: var(--rb-fg);
 }
 .theme-toggle:hover, .mobile-toggle:hover { background: var(--rb-hover); }
-.mobile-toggle, .mobile-heading, .section-label { display: none; }
+.mobile-toggle, .section-label { display: none; }
 a:focus-visible, button:focus-visible {
   outline: 2px solid var(--rb-focus);
   outline-offset: 3px;
 }
-.nav-pages {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+
+/* Desktop: brand, pages and category on the left; theme and account on the right. */
+@media (min-width: 961px) {
+  .navigation { display: contents; }
+  .brand { order: 1; margin-right: 17px; }
+  .nav-pages { order: 2; display: flex; align-items: center; gap: 4px; }
+  .nav-catalog { order: 3; min-width: 0; }
+  .nav-actions { order: 4; margin-left: auto; }
+  .nav-account { order: 5; flex-shrink: 0; margin-left: 18px; }
+  .library-link:not(.catalog-link) .link-icon { display: none; }
 }
-.library-icon, .panel-title { display: none; }
+/* Administrators have six links: give browsing its own row when space is short. */
+@media (min-width: 961px) and (max-width: 1399px) {
+  .admin-nav { flex-wrap: wrap; row-gap: 8px; }
+  .admin-nav::before { content: ""; order: 6; flex-basis: 100%; }
+  .admin-nav .nav-pages { order: 7; }
+  .admin-nav .nav-catalog { order: 8; }
+}
+@media (min-width: 1400px) {
+  .admin-nav { max-width: 1440px; }
+  .admin-nav .brand { margin-right: 4px; }
+  .admin-nav .nav-account { margin-left: 4px; }
+}
+
 @media (max-width: 960px) {
-  .nav-shell { flex-wrap: wrap; gap: 0 12px; padding: 12px 18px; min-height: 68px; }
-  .nav-actions { order: 1; margin-left: auto; }
+  .nav-shell { flex-wrap: wrap; gap: 0 12px; padding: 10px 18px; min-height: 66px; }
+  .nav-actions { margin-left: auto; }
+  .theme-toggle, .mobile-toggle { min-width: 44px; height: 44px; }
   .mobile-toggle {
     display: inline-flex;
     align-items: center;
@@ -108,135 +123,41 @@ a:focus-visible, button:focus-visible {
     font-size: 15px;
     font-weight: 600;
   }
-  .navigation {
-    display: none;
-    order: 2;
-    width: 100%;
-    margin: 12px 0 0;
-    padding: 16px;
-    background: var(--rb-inset);
-    border: 1px solid var(--rb-border);
-    border-radius: 20px;
-  }
-  .navigation.is-open {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-  .panel-title {
-    display: block;
-    grid-column: 1 / -1;
-    font-size: 20px;
-    font-weight: 700;
-    line-height: 1.4;
-    color: var(--rb-fg);
-  }
+  .mobile-toggle[aria-expanded="true"] { background: var(--rb-hover); }
+  .navigation { display: none; width: 100%; }
+  .navigation.is-open { display: block; }
   .nav-pages, .nav-catalog, .nav-account {
-    grid-column: 1 / -1;
-    min-width: 0;
-    background: var(--rb-surface);
-    border: 1px solid var(--rb-border);
-    border-radius: 14px;
-    padding: 14px;
+    padding: 14px 0;
+    border-top: 1px solid var(--rb-border);
   }
-  .nav-pages {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
-    gap: 8px;
-    padding: 8px;
-  }
+  .nav-pages { display: grid; gap: 4px; margin-top: 10px; }
   .library-link {
     display: flex;
-    gap: 10px;
-    min-height: 48px;
-    padding: 10px 12px;
+    gap: 13px;
+    min-height: 50px;
+    padding: 10px 14px;
+    border-radius: 10px;
     color: var(--rb-fg);
     font-size: 16px;
-    font-weight: 600;
-    white-space: normal;
-  }
-  .library-icon {
-    display: block;
-    flex-shrink: 0;
-    color: var(--rb-accent);
   }
   .section-label {
     display: block;
-    color: var(--rb-fg);
-    font-size: 16px;
-    font-weight: 700;
-    line-height: 1.5;
     margin: 0 0 10px;
+    color: var(--rb-dim);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
   }
-  .account-label { padding: 0; border: 0; }
+  .nav-account { padding-bottom: 8px; }
 }
 @media (max-width: 380px) {
-  .nav-shell { padding-inline: 12px; gap: 0 6px; }
-  .brand { font-size: 19px; gap: 7px; }
-  .brand-icon { width: 36px; height: 36px; border-radius: 10px; }
-  .brand small { font-size: 9px; }
-  .nav-actions { gap: 5px; }
-  .mobile-toggle { padding-inline: 8px; }
+  .nav-shell { gap: 0 6px; }
+  .brand { font-size: 19px; gap: 8px; }
+  .brand-icon { width: 38px; height: 38px; }
+  .nav-actions { gap: 6px; }
+  .mobile-toggle { padding-inline: 9px; }
 }
-
-@media (max-width: 360px) {
+@media (max-width: 350px) {
+  .nav-shell { padding-inline: 14px; }
   .mobile-toggle span { display: none; }
-  .mobile-toggle { width: 44px; padding: 0; }
-}
-
-/* Desktop navigation uses a separate row for browsing. */
-@media (min-width: 961px) {
-  .nav-shell {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
-    gap: 12px 20px;
-    padding: 14px 28px 0;
-  }
-  .nav-shell::before {
-    content: "";
-    grid-column: 1 / -1;
-    grid-row: 2;
-    align-self: start;
-    border-top: 1px solid var(--rb-border);
-    pointer-events: none;
-  }
-  .brand { grid-column: 1; grid-row: 1; justify-self: start; }
-  .navigation { display: contents; }
-  .nav-actions {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .nav-account {
-    grid-column: 2;
-    grid-row: 1;
-    justify-self: end;
-    margin-right: 60px;
-  }
-  .nav-pages {
-    grid-column: 1;
-    grid-row: 2;
-    flex-wrap: wrap;
-    gap: 6px;
-    padding: 8px 0;
-    min-height: 62px;
-  }
-  .library-icon { display: block; flex-shrink: 0; }
-  .library-link { gap: 8px; font-size: 15px; color: var(--rb-fg); }
-  .nav-catalog {
-    grid-column: 2;
-    grid-row: 2;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 8px 0;
-  }
-  .nav-catalog .section-label {
-    display: block;
-    font-size: 15px;
-    font-weight: 650;
-    color: var(--rb-fg);
-    white-space: nowrap;
-  }
 }

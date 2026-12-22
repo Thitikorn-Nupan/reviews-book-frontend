@@ -75,14 +75,14 @@
       class="navigation"
       [class.is-open]="enableDropdown"
     >
-      <h2 class="panel-title">เมนูหลัก</h2>
       <div class="nav-pages">
       <a
-        class="library-link" (click)="enableDropdown = false"
+        class="library-link catalog-link" (click)="enableDropdown = false"
         routerLink="/books"
         routerLinkActive="active"
-        [routerLinkActiveOptions]="{ exact: true }"
-        ><svg class="library-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-4-2H4zM20 5h-4a3 3 0 0 0-3 3v12a4 4 0 0 1 4-2h3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>ชั้นหนังสือ</span></a
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ paths: 'exact', queryParams: 'ignored', matrixParams: 'ignored', fragment: 'ignored' }"
+        ><svg class="link-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h6a3 3 0 0 1 3 3v12a4 4 0 0 0-4-2H4zM20 5h-4a3 3 0 0 0-3 3v12a4 4 0 0 1 4-2h3z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg><span>ชั้นหนังสือ</span></a
       >
       <a
         *ngIf="auth.user()"
@@ -90,7 +90,7 @@
         routerLink="/history-review"
         routerLinkActive="active"
         ariaCurrentWhenActive="page"
-        >ประวัติรีวิว</a
+        ><svg class="link-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 4v4.5h4.5M12 8v4.5l3 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ประวัติรีวิว</span></a
       >
       <ng-container *ngIf="auth.user()?.role?.type === 'admin'">
         <a
@@ -98,18 +98,25 @@
           routerLink="/manage-reviews"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          >จัดการรีวิว</a
+          ><svg class="link-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 15a2 2 0 0 1-2 2H9l-5 4V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2zM8 9h8M8 13h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>จัดการรีวิว</span></a
         >
         <a
           class="library-link" (click)="enableDropdown = false"
           routerLink="/manage-books"
           routerLinkActive="active"
           ariaCurrentWhenActive="page"
-          >จัดการหนังสือ</a
+          ><svg class="link-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4h4v16H5zM9 4h4v16H9zM14 5.5l3.8-1 3.7 14.5-3.8 1z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>จัดการหนังสือ</span></a
         >
         <button type="button" class="library-link" (click)="createBook()">
-          เพิ่มหนังสือ
+          <svg class="link-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>เพิ่มหนังสือ</span>
         </button>
+        <a
+          class="library-link" (click)="enableDropdown = false"
+          routerLink="/review-statistics"
+          routerLinkActive="active"
+          ariaCurrentWhenActive="page"
+          ><svg class="link-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20h16M7 16v-5M12 16V5M17 16V9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>สถิติรีวิว</span></a
+        >
       </ng-container>
       </div>
       <section class="nav-catalog" aria-label="หมวดหนังสือ">

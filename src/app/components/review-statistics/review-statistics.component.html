@@ -1,0 +1,171 @@
+<main class="workspace">
+  <nav class="breadcrumbs" aria-label="เส้นทางหน้า">
+    <a routerLink="/books">ชั้นหนังสือ</a><span aria-hidden="true">/</span
+    ><span>สถิติรีวิว</span>
+  </nav>
+  <header class="page-heading">
+    <div>
+      <span class="eyebrow">READING IN NUMBERS</span>
+      <h1>สรุปสถิติการรีวิวหนังสือ</h1>
+      <p>
+        <ng-container *ngIf="data() as stats; else intro"
+          ><ng-container *ngIf="stats.from"
+            >ข้อมูล {{ thaiDate(stats.from) }} – {{ thaiDate(stats.to) }} · </ng-container
+          >อัปเดตเมื่อ {{ stats.updatedAt | date: 'HH:mm' : '+0700' }} น.</ng-container
+        >
+        <ng-template #intro>ภาพรวมรีวิวจากผู้อ่านทุกคน</ng-template>
+      </p>
+    </div>
+    <div class="range-filter" role="group" aria-label="ช่วงเวลาของสถิติ">
+      <button
+        *ngFor="let option of ranges"
+        type="button"
+        [class.selected]="range() === option.value"
+        [attr.aria-pressed]="range() === option.value"
+        (click)="select(option.value)"
+      >
+        {{ option.label }}
+      </button>
+    </div>
+  </header>
+
+  <p class="visually-hidden" role="status">
+    {{ loading() ? 'กำลังโหลดสถิติ' : data() ? 'อัปเดตสถิติแล้ว' : '' }}
+  </p>
+  <section *ngIf="error()" class="collection-panel state-panel" role="alert">
+    <span class="state-symbol" aria-hidden="true">!</span>
+    <h3>โหลดสถิติไม่สำเร็จ</h3>
+    <p>{{ error() }}</p>
+    <button type="button" class="secondary-button" (click)="retry()">
+      ลองอีกครั้ง
+    </button>
+  </section>
+  <section
+    *ngIf="loading() && !data()"
+    class="collection-panel state-panel"
+    aria-hidden="true"
+  >
+    <span class="spinner"></span>
+    <p>กำลังรวบรวมสถิติรีวิว…</p>
+  </section>
+
+  <div
+    *ngIf="data() as stats"
+    class="results"
+    [class.updating]="loading()"
+    [attr.aria-busy]="loading()"
+  >
+    <dl class="kpis">
+      <div>
+        <dt>จำนวนรีวิวทั้งหมด</dt>
+        <dd>
+          {{ stats.summary.totalReviews | number }} <small>รีวิว</small>
+        </dd>
+      </div>
+      <div>
+        <dt>คะแนนเฉลี่ยรวม</dt>
+        <dd>
+          <ng-container *ngIf="stats.summary.averageRating !== null; else none"
+            >{{ stats.summary.averageRating | number: '1.2-2' }}
+            <small>/ 5</small></ng-container
+          >
+        </dd>
+      </div>
+      <div>
+        <dt>เดือนที่รีวิวเยอะที่สุด</dt>
+        <dd>
+          <ng-container *ngIf="stats.summary.busiestMonth as busiest; else none"
+            >{{ thaiMonth(busiest.month) }}
+            <small>{{ busiest.count | number }} รีวิว</small></ng-container
+          >
+        </dd>
+      </div>
+    </dl>
+    <ng-template #none>–</ng-template>
+
+    <section
+      *ngIf="!stats.summary.totalReviews"
+      class="collection-panel state-panel"
+    >
+      <span class="state-symbol" aria-hidden="true">≡</span>
+      <h3>ยังไม่มีรีวิวในช่วงเวลานี้</h3>
+      <p>
+        {{
+          stats.range === 'all'
+            ? 'กราฟจะแสดงเมื่อมีผู้อ่านเขียนรีวิวแรก'
+            : 'ลองเลือกช่วงเวลาอื่นเพื่อดูสถิติที่ผ่านมา'
+        }}
+      </p>
+      <button
+        *ngIf="stats.range !== 'all'"
+        type="button"
+        class="secondary-button"
+        (click)="select('all')"
+      >
+        ดูทั้งหมด
+      </button>
+    </section>
+
+    <div class="panels">
+      <section
+        *ngFor="let panel of panels(); trackBy: trackPanel"
+        class="chart-panel"
+        [class.wide]="panel.wide"
+        [attr.aria-labelledby]="'stats-' + panel.id"
+      >
+        <header>
+          <div>
+            <h2 [id]="'stats-' + panel.id">{{ panel.title }}</h2>
+            <p>{{ panel.description }}</p>
+          </div>
+          <rb-styled-select
+            *ngIf="panel.id === 'calendar' && yearOptions().length > 1"
+            label="ปีที่แสดงในปฏิทินรีวิว"
+            [options]="yearOptions()"
+            [value]="year()"
+            (valueChange)="chooseYear($event)"
+          ></rb-styled-select>
+        </header>
+        <div
+          class="chart-scroll"
+          [rbScrollFocus]="panel.focus"
+          [attr.tabindex]="panel.minWidth ? 0 : null"
+          [attr.role]="panel.minWidth ? 'group' : null"
+          [attr.aria-label]="panel.minWidth ? panel.title : null"
+        >
+          <rb-chart
+            [option]="panel.option"
+            [height]="panel.height"
+            [label]="panel.title + ' ' + panel.description"
+            [style.min-width.px]="panel.minWidth"
+          ></rb-chart>
+        </div>
+        <p *ngIf="panel.legend" class="color-key">
+          จำนวนรีวิวต่อวัน
+          <span *ngFor="let step of panel.legend"
+            ><i [style.background]="step.color"></i>{{ step.label }}</span
+          >
+        </p>
+        <details>
+          <summary>ดูเป็นตาราง</summary>
+          <div class="table-scroll" tabindex="0" role="group" [attr.aria-label]="'ตาราง' + panel.title">
+            <table>
+              <thead>
+                <tr>
+                  <th *ngFor="let column of panel.columns" scope="col">
+                    {{ column }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let row of panel.rows">
+                  <td *ngFor="let cell of row">{{ cell }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+    </div>
+  </div>
+</main>

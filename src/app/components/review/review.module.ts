@@ -5,6 +5,8 @@ import { RouterModule } from '@angular/router';
 import { ReviewComponent } from './review.component';
 import { StyledSelectComponent } from '../styled-select/styled-select.component';
 import { BookLoadingComponent } from '../book-loading/book-loading.component';
+import { CleanTextDirective } from '../../forms/clean-text.directive';
+import { NumberFormatDirective } from '../../forms/number-format.directive';
 import { unsavedChangesGuard } from '../../services/access.guard';
 
 @NgModule({
@@ -14,6 +16,8 @@ import { unsavedChangesGuard } from '../../services/access.guard';
     ReactiveFormsModule,
     StyledSelectComponent,
     BookLoadingComponent,
+    CleanTextDirective,
+    NumberFormatDirective,
     RouterModule.forChild([{ path: '', component: ReviewComponent, canDeactivate: [unsavedChangesGuard] }]),
   ],
 })

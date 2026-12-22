@@ -4,10 +4,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { finalize } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { UserRegisterService } from '../../services/user-register.service';
+import { identifierFormat, noThai, notBlank } from '../../forms/input-rules';
 
 export function safeReturnUrl(value: string | null): string {
   return value &&
-    /^\/(?:books(?:\/review)?|history-review|manage-reviews|manage-books(?:\/[a-z0-9]+\/edit)?|add-new-book)(?:[?#]|$)/i.test(value) &&
+    /^\/(?:books(?:\/review)?|history-review|manage-reviews|manage-books(?:\/[a-z0-9]+\/edit)?|add-new-book|review-statistics)(?:[?#]|$)/i.test(value) &&
     !value.includes('\\')
     ? value
     : '/books';
@@ -31,12 +32,13 @@ export class LoginComponent implements OnInit {
       nonNullable: true,
       validators: [
         Validators.required,
-        (control) => (control.value.trim() ? null : { blank: true }),
+        notBlank,
+        identifierFormat,
       ],
     }),
     password: new FormControl('', {
       nonNullable: true,
-      validators: [Validators.required],
+      validators: [Validators.required, notBlank, noThai],
     }),
   });
   protected submitting = false;

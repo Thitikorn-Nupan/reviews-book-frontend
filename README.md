@@ -40,6 +40,10 @@ Legacy cover URLs from thitikorn-nupan.com are served from the existing `/assets
 
 The catalog, book details, reviews, review history, authentication, registration and book administration now use Strapi. Role menus appear directly after the catalog link on the menubar. Profile editing is planned separately.
 
+## Review statistics (admin)
+
+`/review-statistics` shows KPI cards and charts for the last 30 days, this year or all time. The backend calculates every number (`GET /api/reviews/statistics`). `statistics-panels.ts` turns them into chart options and tables without touching the DOM, `chart.component.ts` is the only file that uses the ECharts runtime, and the page component handles loading and filters. ECharts loads only with this route.
+
 ## Display themes
 
 The navigation's moon/sun button switches between the default green light theme and a gray dark theme. The choice is stored under `review-books-theme` in localStorage. Without a saved choice, light mode is used regardless of the operating system setting. Theme initialization in `src/index.html` applies the saved choice before the app renders; `ThemeService` handles switching, and `src/theme.css` contains the shared palette. Current coverage is the catalog, book details/reviews, navigation, footer, dropdowns, and loading/error states.

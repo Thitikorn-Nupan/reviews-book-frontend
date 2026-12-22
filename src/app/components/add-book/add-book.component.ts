@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import {CommonModule} from '@angular/common';
 import {
   Component,
   DestroyRef,
@@ -20,7 +20,7 @@ import {
   ReactiveFormsModule,
   Validators,
 } from '@angular/forms';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {
   EMPTY,
   Subject,
@@ -40,14 +40,18 @@ import {
   BookInput,
   BookManagementService,
 } from '../../services/book-management.service';
-import { AlertService } from '../../services/alert.service';
-import { ConfirmService } from '../../services/confirm.service';
-import { apiErrorMessage } from '../../services/api-feedback';
-import { StyledSelectComponent } from '../styled-select/styled-select.component';
+import {AlertService} from '../../services/alert.service';
+import {ConfirmService} from '../../services/confirm.service';
+import {apiErrorMessage} from '../../services/api-feedback';
+import { CleanTextDirective } from '../../forms/clean-text.directive';
+import { NumberFormatDirective } from '../../forms/number-format.directive';
+import { noSpecialCharacters, notBlank } from '../../forms/input-rules';
+import {StyledSelectComponent} from '../styled-select/styled-select.component';
+
 @Component({
   selector: 'rb-book-editor',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, StyledSelectComponent],
+  imports: [CommonModule, ReactiveFormsModule, StyledSelectComponent, CleanTextDirective, NumberFormatDirective],
   templateUrl: './add-book.component.html',
   styleUrls: ['../workspace-page.css', './add-book.component.css'],
 })
@@ -61,9 +65,11 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
   @Input() documentId = '';
   @Output() saved = new EventEmitter<CatalogBook>();
   @Output() closed = new EventEmitter<void>();
+
   protected get editing(): boolean {
     return !!this.documentId;
   }
+
   private readonly cancelLoad$ = new Subject<void>();
   protected readonly form = new FormGroup({
     title: new FormControl('', {
@@ -71,7 +77,8 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
       validators: [
         Validators.required,
         Validators.maxLength(255),
-        (control) => (control.value.trim() ? null : { blank: true }),
+        notBlank,
+        noSpecialCharacters,
       ],
     }),
     description: new FormControl('', {
@@ -88,7 +95,7 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
           Number(control.value) * 100 - Math.round(Number(control.value) * 100),
         ) < 1e-7
           ? null
-          : { precision: true },
+          : {precision: true},
     ]),
     bookType: new FormControl('', {
       nonNullable: true,
@@ -96,7 +103,11 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
     }),
   });
   protected categories: CatalogCategory[] = [];
-  protected get categoryOptions() { return this.categories.map(category => ({ value: category.documentId, label: category.type })); }
+
+  protected get categoryOptions() {
+    return this.categories.map(category => ({value: category.documentId, label: category.type}));
+  }
+
   protected book: CatalogBook | null = null;
   protected loading = true;
   protected loadError = '';
@@ -107,12 +118,15 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
   protected preview = '';
   protected removeExistingImage = false;
   private uploadedCoverId?: number;
+
   isSaving(): boolean {
     return this.saving;
   }
+
   hasUnsavedChanges(): boolean {
     return this.form.dirty || !!this.file || this.removeExistingImage;
   }
+
   protected get previewUrl(): string {
     return (
       this.preview ||
@@ -121,6 +135,7 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
         : 'assets/images/book-placeholder.svg')
     );
   }
+
   @HostListener('window:beforeunload', ['$event']) beforeUnload(
     event: BeforeUnloadEvent,
   ): void {
@@ -129,9 +144,11 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
       event.returnValue = '';
     }
   }
+
   ngOnInit(): void {
     this.load();
   }
+
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['documentId'] && !changes['documentId'].firstChange) {
       this.releasePreview();
@@ -143,9 +160,11 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
       this.load();
     }
   }
+
   protected requestClose(): void {
     if (!this.pending) this.closed.emit();
   }
+
   protected load(): void {
     this.cancelLoad$.next();
     this.loading = true;
@@ -156,7 +175,7 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
     })
       .pipe(takeUntil(this.cancelLoad$), takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ categories, book }) => {
+        next: ({categories, book}) => {
           this.categories = categories;
           this.book = book;
           this.loading = false;
@@ -175,6 +194,7 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
         },
       });
   }
+
   protected chooseFile(event: Event): void {
     if (this.pending) return;
     const input = event.target as HTMLInputElement;
@@ -200,6 +220,7 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
     this.removeExistingImage = false;
     this.form.markAsDirty();
   }
+
   protected clearImage(): void {
     if (this.pending) return;
     this.releasePreview();
@@ -209,11 +230,13 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
     this.form.markAsDirty();
     if (this.coverInput) this.coverInput.nativeElement.value = '';
   }
+
   protected restoreImage(): void {
     if (this.pending) return;
     this.clearImage();
     this.removeExistingImage = false;
   }
+
   protected save(): void {
     if (this.pending) return;
     this.form.markAllAsTouched();
@@ -252,7 +275,7 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
     this.confirm
       .ask({
         title: this.editing ? 'บันทึกการแก้ไขหนังสือ?' : 'เพิ่มหนังสือเล่มนี้?',
-        detail: `ชื่อหนังสือ: ${data.title}\nหมวด: ${category}\nราคา: ฿${data.price.toLocaleString('th-TH', { minimumFractionDigits: 2 })}\n${this.file ? 'อัปโหลดภาพปกใหม่และบันทึกข้อมูล' : this.removeExistingImage ? 'เปลี่ยนเป็นภาพปกเริ่มต้น' : 'บันทึกรายละเอียดลงชั้นหนังสือ'}`,
+        detail: `ชื่อหนังสือ: ${data.title}\nหมวด: ${category}\nราคา: ฿${data.price.toLocaleString('th-TH', {minimumFractionDigits: 2})}\n${this.file ? 'อัปโหลดภาพปกใหม่และบันทึกข้อมูล' : this.removeExistingImage ? 'เปลี่ยนเป็นภาพปกเริ่มต้น' : 'บันทึกรายละเอียดลงชั้นหนังสือ'}`,
         label: this.editing ? 'บันทึกการแก้ไข' : 'เพิ่มหนังสือ',
       })
       .pipe(
@@ -262,13 +285,13 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
           const cover =
             this.file && !this.uploadedCoverId
               ? this.service.upload(this.file).pipe(
-                  tap((file) => (this.uploadedCoverId = file.id)),
-                  switchMap((file) => of(file.id)),
-                )
+                tap((file) => (this.uploadedCoverId = file.id)),
+                switchMap((file) => of(file.id)),
+              )
               : of(this.uploadedCoverId);
           return cover.pipe(
             switchMap((coverId) => {
-              const payload = { ...data };
+              const payload = {...data};
               if (coverId) payload.cover = coverId;
               else if (this.removeExistingImage) {
                 payload.cover = null;
@@ -305,15 +328,18 @@ export class AddBookComponent implements OnInit, OnChanges, OnDestroy {
         },
       });
   }
+
   protected imageError(event: Event): void {
     const image = event.target as HTMLImageElement;
     if (!image.src.endsWith('book-placeholder.svg'))
       image.src = 'assets/images/book-placeholder.svg';
   }
+
   private releasePreview(): void {
     if (this.preview) URL.revokeObjectURL(this.preview);
     this.preview = '';
   }
+
   ngOnDestroy(): void {
     this.releasePreview();
   }

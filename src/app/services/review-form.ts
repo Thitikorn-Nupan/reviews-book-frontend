@@ -1,4 +1,5 @@
 import { FormControl, FormGroup, Validators } from '@angular/forms';
+import { notBlank } from '../forms/input-rules';
 export function createReviewForm() {
   return new FormGroup({
     comment: new FormControl('', {
@@ -6,7 +7,7 @@ export function createReviewForm() {
       validators: [
         Validators.required,
         Validators.maxLength(10000),
-        (control) => (control.value.trim() ? null : { blank: true }),
+        notBlank,
       ],
     }),
     rating: new FormControl<number | null>(null, [

@@ -55,6 +55,10 @@
             <label for="register-username">ชื่อผู้ใช้</label>
             <input
               id="register-username"
+              rbCleanText="username"
+              #usernameText="rbCleanText"
+              [enterSubmits]="form.valid"
+              maxlength="40"
               formControlName="username"
               autocomplete="username"
               autocapitalize="none"
@@ -70,15 +74,27 @@
             <small
               id="username-error"
               class="field-error"
-              *ngIf="invalid('username')"
-              >กรุณากรอกชื่อผู้ใช้ตามรูปแบบด้านบน โดยไม่มีช่องว่าง</small
+              *ngIf="invalid('username') && !usernameText.blocked()"
+              >{{
+                hasMarks
+                  ? "ชื่อผู้ใช้ภาษาไทยยังใช้สระบน สระล่าง และวรรณยุกต์ไม่ได้"
+                  : "กรุณากรอกชื่อผู้ใช้ตามรูปแบบด้านบน โดยไม่มีช่องว่าง"
+              }}</small
+            >
+            <small *ngIf="usernameText.blocked()" class="field-error" role="status"
+              >ใช้ได้เฉพาะตัวอักษร ตัวเลข และ . _ -</small
             >
           </div>
           <div class="field">
             <label for="register-email">อีเมล</label>
             <input
               id="register-email"
-              type="email"
+              type="text"
+              inputmode="email"
+              rbCleanText="email"
+              #emailText="rbCleanText"
+              [enterSubmits]="form.valid"
+              maxlength="254"
               formControlName="email"
               autocomplete="email"
               autocapitalize="none"
@@ -88,8 +104,19 @@
               [attr.aria-invalid]="invalid('email')"
               aria-describedby="email-error"
             />
-            <small id="email-error" class="field-error" *ngIf="invalid('email')"
-              >กรุณากรอกอีเมลให้ถูกต้อง</small
+            <small
+              id="email-error"
+              class="field-error"
+              *ngIf="invalid('email') && !emailText.blocked()"
+              >{{
+                form.controls.email.hasError("provider")
+                  ? "ตรวจสอบท้ายอีเมลอีกครั้ง เช่น " +
+                    form.controls.email.getError("provider")
+                  : "กรุณากรอกอีเมลให้ถูกรูปแบบ เช่น name@gmail.com, name@hotmail.com หรือ name@outlook.com"
+              }}</small
+            >
+            <small *ngIf="emailText.blocked()" class="field-error" role="status"
+              >อีเมลใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ ตัวเลข และ &#64; . _ - + %</small
             >
           </div>
           <div class="field">
@@ -98,6 +125,9 @@
               <input
                 id="register-password"
                 [type]="showPassword ? 'text' : 'password'"
+                rbCleanText="password"
+                #passwordText="rbCleanText"
+                [enterSubmits]="form.valid"
                 formControlName="password"
                 autocomplete="new-password"
                 placeholder="อย่างน้อย 8 ตัวอักษร"
@@ -118,13 +148,16 @@
               </button>
             </div>
             <small id="register-password-hint" class="field-hint"
-              >อย่างน้อย 8 ตัวอักษร และไม่เกิน 72 ไบต์</small
+              >อย่างน้อย 8 ตัวอักษร ไม่เกิน 72 ไบต์ ใช้อักขระใดก็ได้ยกเว้นภาษาไทย</small
             >
             <small
               id="register-password-error"
               class="field-error"
-              *ngIf="invalid('password')"
+              *ngIf="invalid('password') && !passwordText.blocked()"
               >กรุณาใช้รหัสผ่านอย่างน้อย 8 ตัวอักษร และไม่เกิน 72 ไบต์</small
+            >
+            <small *ngIf="passwordText.blocked()" class="field-error" role="status"
+              >รหัสผ่านใช้ภาษาไทยไม่ได้ กรุณาเปลี่ยนแป้นพิมพ์เป็นภาษาอังกฤษ</small
             >
           </div>
           <div class="field">
@@ -132,6 +165,9 @@
             <input
               id="register-confirmation"
               [type]="showPassword ? 'text' : 'password'"
+              rbCleanText="password"
+              #confirmationText="rbCleanText"
+              [enterSubmits]="form.valid"
               formControlName="confirmation"
               autocomplete="new-password"
               placeholder="กรอกรหัสผ่านอีกครั้ง"
@@ -142,8 +178,11 @@
             <small
               id="confirmation-error"
               class="field-error"
-              *ngIf="invalid('confirmation')"
+              *ngIf="invalid('confirmation') && !confirmationText.blocked()"
               >กรุณากรอกรหัสผ่านให้ตรงกัน</small
+            >
+            <small *ngIf="confirmationText.blocked()" class="field-error" role="status"
+              >รหัสผ่านใช้ภาษาไทยไม่ได้ กรุณาเปลี่ยนแป้นพิมพ์เป็นภาษาอังกฤษ</small
             >
           </div>
           <button class="submit-button" type="submit" [disabled]="submitting">

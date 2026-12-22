@@ -45,6 +45,9 @@
         <span aria-hidden="true">⌕</span
         ><input
           id="manage-search"
+          rbCleanText
+          #searchText="rbCleanText"
+          [enterSubmits]="true"
           [formControl]="search"
           maxlength="200"
           placeholder="ค้นหาชื่อหนังสือ…"
@@ -81,6 +84,9 @@
         ล้างตัวกรอง
       </button>
     </form>
+    <p *ngIf="searchText.blocked()" class="field-error" role="status">
+      ใช้ได้เฉพาะตัวอักษร ตัวเลข และ ' ’ . , : -
+    </p>
     <p *ngIf="categoriesError" class="field-error">
       โหลดหมวดหนังสือไม่สำเร็จ
       <button type="button" class="text-link" (click)="loadCategories()">

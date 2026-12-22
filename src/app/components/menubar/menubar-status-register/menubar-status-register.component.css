@@ -7,7 +7,6 @@
   align-items: center;
   gap: 20px;
   font-size: 14px;
-
 }
 
 .account-links a,
@@ -18,8 +17,8 @@
 }
 
 .account-links .register-link {
-  padding: 11px 17px;
-  border-radius: 6px;
+  padding: 10px 16px;
+  border-radius: 7px;
   background: var(--rb-accent);
   color: var(--rb-on-accent);
 }
@@ -45,6 +44,9 @@ button:focus-visible {
 }
 
 @media (max-width: 960px) {
+  rb-login-status {
+    flex: 1;
+  }
   .account-links {
     display: flex;
     flex-direction: row;
